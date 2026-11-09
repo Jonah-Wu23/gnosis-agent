@@ -13,13 +13,16 @@
 \newcommand{\pp}{\,\mathrm{pp}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newtheorem{proposition}{Proposition}
-\AddToHook{env/thebibliography/begin}{\interlinepenalty=10000}
+\AddToHook{env/thebibliography/begin}{%
+  \interlinepenalty=10000
+  \setlength{\itemsep}{3pt plus 1pt}%
+  \linespread{1.06}\selectfont}
 
 \begin{document}
 \begin{frontmatter}
 \title{When Evaluation Prevents Learning:\\
 Functional Accumulation in Self-Evolving Agents}
-\author[A,B]{\fnms{Zonghe}~\snm{Wu}\thanks{Phone: 13646028118; e-mail: \nolinkurl{zonghe.wu@ucdconnect.ie}.}}
+\author[A,B]{\fnms{Zonghe}~\snm{Wu}\thanks{e-mail: \nolinkurl{zonghe.wu@ucdconnect.ie}. Code and analysis: \url{https://github.com/Jonah-Wu23/gnosis-agent}.}}
 \address[A]{School of Architecture, Planning and Environmental Policy, University College Dublin, Belfield, Dublin 4, Ireland}
 \address[B]{Chang'an-Dublin International College of Transportation, Chang'an University, Xi'an 710018, China}
 \begin{abstract}
@@ -312,7 +315,7 @@ Reflexion~\cite{reflexion}, ACE~\cite{ace}, and Voyager~\cite{voyager} establish
 
 Agent Plasticity~\cite{singh2026agentplasticity} studies inheritance and acquisition efficiency, including failures despite relevant artifacts. EvoPathBench~\cite{lin2026beyondendpoint} measures acquisition and retention alongside the gap between candidate improvements and selected updates. SkillScriptBench~\cite{liu2026skillscriptbench} follows documentation and script repair through preservation. We extend these process questions to business obligation identities and the control decisions that determine whether a repair is attempted.
 
-Execution Consistency~\cite{yu2026executionconsistency} follows information through use and obligation completion. GAUGE~\cite{bodhwani2026gauge} studies evaluation validity and candidate rankings; VeriHarness~\cite{zhang2026veriharness} checks disputed claims and omissions against environmental evidence. SilentProbe~\cite{li2026silentprobe} studies failures despite apparently valid API behavior. We trace the evaluator's judgment into a persistent change, retaining obligations whose learning opportunity closes before an edit exists. Our validation argument draws on regression test selection~\cite{ekstazi}: the consumers of edited content determine the validation set.
+Execution Consistency~\cite{yu2026executionconsistency} follows information through use and obligation completion. GAUGE~\cite{bodhwani2026gauge} studies evaluation validity and candidate rankings; VeriHarness~\cite{zhang2026veriharness} checks disputed claims and omissions against environmental evidence. SilentProbe~\cite{li2026silentprobe} studies failures despite valid API behavior, supported by execution layers such as Monid~\cite{monid2026} that provide published JSON Schemas, per-call pricing, and runtime identifiers for tool calls. We trace the evaluator's judgment into a persistent change, retaining obligations whose learning opportunity closes before an edit exists. Our validation argument draws on regression test selection~\cite{ekstazi}: consumers of edited content determine the validation set.
 
 \section{Conclusion}
 

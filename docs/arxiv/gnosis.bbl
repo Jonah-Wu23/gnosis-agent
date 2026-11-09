@@ -23,6 +23,12 @@ Zongrong Li, Shengkun Ye, Feiyou Guo, and Zuoyou Dang.
   agent tools.
 \newblock arXiv:2609.00035v1, 2026.
 
+\bibitem{monid2026}
+{Monid} {API}.
+\newblock \url{https://monid.ai/}, 2026.
+\newblock Aggregation layer providing per-call pricing, published {JSON}
+  {Schemas}, and a run identifier for every execution.
+
 \bibitem{lin2026beyondendpoint}
 Hongqiang Lin, Chao Liu, Xiaofan Bai, Xuan Jin, Yuhong Li, Nenggan Zheng, and
   Xipeng Cao.

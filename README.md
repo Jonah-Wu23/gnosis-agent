@@ -16,10 +16,11 @@ The manuscript is prepared for submission to arXiv cs.AI. Updated: 2026-10-17.
 
 | 文件 / File | 用途 / Contents |
 |---|---|
-| [gnosis.pdf](docs/arxiv/gnosis.pdf) | 论文正文与附录 / Paper and appendix |
+| [Zonghe_Wu_GNOSIS_Research_Preprint.pdf](docs/arxiv/Zonghe_Wu_GNOSIS_Research_Preprint.pdf) | 论文正文与附录，13 页 / Paper and appendix, 13 pages |
 | [gnosis.tex](docs/arxiv/gnosis.tex) · [appendix.tex](docs/arxiv/appendix.tex) | 最终 LaTeX 源码 / Final LaTeX sources |
 | [gnosis-arxiv.tar.gz](docs/arxiv/gnosis-arxiv.tar.gz) | arXiv 上传包 / Source bundle for arXiv |
 | [references.bib](docs/arxiv/references.bib) | 可编辑参考文献；正文直接读取 `gnosis.bbl` / Editable bibliography; the manuscript reads `gnosis.bbl` directly |
+| [records-v1](https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1) | 执行记录、重放验证与逐表统计，651 个文件，83.7 MB / Execution records, replay verification, and per-table statistics, 651 files, 83.7 MB |
 
 研究覆盖 2,468 次执行。在一项 HR 任务中，Agent 遗漏了应有的延期记录，仍通过全部九条测试。在 sales 任务中，过时的测试促使 Agent 采用违反最新业务指令的公告格式。评价中的错误会影响 Agent 发现问题，也会进入其后续沿用的经验。
 
@@ -40,9 +41,9 @@ The execution records also show 27,500 invocations of an inherited component wit
 | `config/research_selection.json` | 固定任务划分与实验条件 / Fixed task splits and experimental conditions |
 | `candidates/` | 基础组件 / Base components |
 
-本地 `experiments/` 保存轨迹与分析产物，`state/` 保存费用账本和运行状态。离线重算需要这些原始材料。仓库收录论文与分析代码；运行数据保存在本地，并由 `.gitignore` 排除。下载的参考论文和编译缓存也保存在本地。
+执行记录、重放验证与逐表统计打包在 [records-v1](https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1)，解压后按 `MANIFEST.sha256` 逐文件校验。本机 `experiments/` 与 `state/` 保留工作副本，离线重算直接读取它们。仓库收录论文与分析代码，下载的参考论文和编译缓存留在本地。
 
-Local `experiments/` contains trajectories and analysis outputs; `state/` contains billing ledgers and execution state. Offline recalculation requires these original materials. The repository contains the paper and analysis code. Runtime data, downloaded reference papers, and build caches stay local through `.gitignore`.
+The execution records, replay verification, and per-table statistics ship as the [records-v1](https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1) release, verifiable file by file against `MANIFEST.sha256`. Working copies stay in local `experiments/` and `state/`, which offline recalculation reads directly. The repository carries the paper and the analysis code; downloaded reference papers and build caches stay local.
 
 ## 编译论文 / Build the paper
 

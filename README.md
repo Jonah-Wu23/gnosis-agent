@@ -8,27 +8,28 @@ GNOSIS studies how AI agents turn execution experience into persistent component
 
 **When Evaluation Prevents Learning: Functional Accumulation in Self-Evolving Agents**
 
-Zonghe Wu · University College Dublin & Chang'an University
+Zonghe Wu, Hanqi Liu, Shuyuan Luo, Yutian You · University College Dublin & Chang'an University
 
-论文准备提交至 arXiv cs.AI。更新日期：2026-10-17。
+GitHub 修订版保留完整论文与可独立编译的 arXiv 源码包。
 
-The manuscript is prepared for submission to arXiv cs.AI. Updated: 2026-10-17.
+The revised preprint and its standalone arXiv source bundle are available on GitHub.
 
 | 文件 / File | 用途 / Contents |
 |---|---|
-| [Zonghe_Wu_GNOSIS_Research_Preprint.pdf](docs/arxiv/Zonghe_Wu_GNOSIS_Research_Preprint.pdf) | 论文正文与附录，13 页 / Paper and appendix, 13 pages |
-| [gnosis.tex](docs/arxiv/gnosis.tex) · [appendix.tex](docs/arxiv/appendix.tex) | 最终 LaTeX 源码 / Final LaTeX sources |
-| [gnosis-arxiv.tar.gz](docs/arxiv/gnosis-arxiv.tar.gz) | arXiv 上传包 / Source bundle for arXiv |
+| [完整预印本 / Revised preprint](docs/arxiv/Zonghe_Wu_GNOSIS_Research_Preprint.pdf) | 正文 7 页、全稿 15 页 / 7-page main text, 15 pages total |
+| [gnosis.tex](docs/arxiv/gnosis.tex) · [appendix.tex](docs/arxiv/appendix.tex) | LaTeX 源码 / LaTeX sources |
+| [gnosis-arxiv.tar.gz](docs/arxiv/gnosis-arxiv.tar.gz) | arXiv 上传源码包 / Standalone arXiv source bundle |
+| [压缩旧版 / Archived compressed PDF](<docs/arxiv/Zonghe_Wu_GNOSIS_Research_Preprint_under3MB_旧版.pdf>) | 上一版预印本 / Previous preprint |
 | [references.bib](docs/arxiv/references.bib) | 可编辑参考文献；正文直接读取 `gnosis.bbl` / Editable bibliography; the manuscript reads `gnosis.bbl` directly |
-| [records-v1](https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1) | 执行记录、重放验证与逐表统计，651 个文件，83.7 MB / Execution records, replay verification, and per-table statistics, 651 files, 83.7 MB |
+| [records-v1](https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1) | 已公开的历史和冻结跟进记录及重放统计 / Published historical and frozen follow-up records and replay statistics |
 
-研究覆盖 2,468 次执行。在一项 HR 任务中，Agent 遗漏了应有的延期记录，仍通过全部九条测试。在 sales 任务中，过时的测试促使 Agent 采用违反最新业务指令的公告格式。评价中的错误会影响 Agent 发现问题，也会进入其后续沿用的经验。
+研究分为 2,006 次历史执行、462 次冻结跟进和 141 次新增干预。新增干预在 DeepSeek 与 Qwen 上开放编辑，并独立改变反馈。HR 的延期动作从 0/30 增至 30/30，其中 29/30 确认整题成功；原发布规则的保护任务条件仍拒绝全部 10 个纠正候选。Sales 编辑在两个模型家族中都采纳了评价器要求的公告前缀；业务判断取决于组织以 VP 的长期模板还是 Director 的本单指令为准。三份历史 Sales 候选跨 DeepSeek 检查点保留了公告格式，新检查点原断言通过 9/9，确认业务成功 8/9。
 
-The study covers 2,468 executions. In an HR task, the agent omitted a required deferral record and still passed all nine tests. In a sales task, outdated tests encouraged the agent to adopt an announcement format that violated the latest business instruction. Evaluator errors affect which problems an agent recognizes and can become part of the experience it reuses.
+The study separates 2,006 historical executions, a 462-run frozen follow-up, and a 141-run intervention. With editing open on DeepSeek and Qwen, corrected feedback raised observed HR deferral actions from 0/30 to 30/30, with 29/30 confirmed business successes. The original protected-task release condition rejected all ten corrected candidates. Sales edits followed the evaluator's announcement prefix in both model families; business compliance depends on which instruction governs. Three unchanged Sales candidates kept the same announcement format across DeepSeek checkpoints, passing 9/9 original assertions on the newer checkpoint and achieving 8/9 confirmed business successes.
 
-执行记录还显示，继承组件累计调用 27,500 次，实际效果为零。整理后的反馈没有提高新任务上的成功率。将前次轨迹与评价反馈用于同一道任务的下一次尝试，满足业务要求的执行次数由 41/72 增至 49/72。
+刘涵淇独立制定 30 题义务并盲审全部 141 次新增执行。作者侧另用 Codex 按同一义务体系复核 60 条历史执行，与两套既有参照各一致 42/60。冻结跟进中，按义务整理反馈未达到迁移目标；同题重试加入上一轮轨迹后，确认业务成功从 41/72 增至 49/72。
 
-The execution records also show 27,500 invocations of an inherited component with zero effects. Organized feedback did not improve success on new tasks. Giving the agent its previous trajectory and evaluator feedback for another attempt at the same task raised confirmed business success from 41/72 to 49/72.
+Hanqi Liu independently defined obligations for 30 tasks and adjudicated all 141 new executions blind. The authors separately used Codex to review 60 historical executions against those obligations, matching each earlier reference on 42/60. Organized feedback missed the transfer target in the frozen follow-up; giving a retry its prior trace raised confirmed business success from 41/72 to 49/72.
 
 ## 目录 / Repository layout
 

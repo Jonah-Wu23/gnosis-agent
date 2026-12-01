@@ -6,6 +6,14 @@ Umesh Bodhwani, Thanh Tran, and Kai Wei.
   evaluation of task-oriented agents.
 \newblock arXiv:2609.12191v1, 2026.
 
+\bibitem{deepseek2026updates}
+{DeepSeek}.
+\newblock {DeepSeek} {API} release notes and model updates.
+\newblock \url{https://api-docs.deepseek.com/updates/}, 2026.
+\newblock Documents the 2026-09-10 release of DeepSeek-V4.1-Flash and the
+  2026-10-17 upgrade to DeepSeek-V4.1-Flash-1017 under model alias
+  \texttt{deepseek-flash}.
+
 \bibitem{ekstazi}
 Milos Gligoric, Lamyaa Eloussi, and Darko Marinov, `Practical regression test
   selection with dynamic file dependencies', in {\em Proceedings of the 2015
@@ -22,12 +30,6 @@ Zongrong Li, Shengkun Ye, Feiyou Guo, and Zuoyou Dang.
 \newblock {SilentProbe}: Measuring silent failure in production {APIs} used as
   agent tools.
 \newblock arXiv:2609.00035v1, 2026.
-
-\bibitem{monid2026}
-{Monid} {API}.
-\newblock \url{https://monid.ai/}, 2026.
-\newblock Aggregation layer providing per-call pricing, published {JSON}
-  {Schemas}, and a run identifier for every execution.
 
 \bibitem{lin2026beyondendpoint}
 Hongqiang Lin, Chao Liu, Xiaofan Bai, Xuan Jin, Yuhong Li, Nenggan Zheng, and
@@ -51,9 +53,20 @@ Yuxuan Liu, Haoran Li, Yuhao Zhang, Jiahe Guo, Hongyu Luo, Wenbin Hu, Huihao
   skill packages beyond {Markdown}.
 \newblock arXiv:2610.04008v1, 2026.
 
-\bibitem{schrodinger1944life}
-Erwin Schr{\"o}dinger, {\em What Is Life? The Physical Aspect of the Living
-  Cell}, Cambridge University Press, 1944.
+\bibitem{monid2026}
+{Monid}.
+\newblock {Monid} {API}.
+\newblock \url{https://monid.ai/}, 2026.
+\newblock Aggregation layer providing per-call pricing, published {JSON}
+  {Schemas}, and a run identifier for every execution.
+
+\bibitem{ren2026flowevo}
+Zeyu Ren, Ling Yue, Ran Li, Yishu Wang, Shengxiang Xu, Hanmo Liu, Shaowu Pan,
+  and Shimin Di, `{FlowEvo}: Self-evolving agents through the co-evolution of
+  workflows and executable skills', in {\em Conference on Language Modeling
+  (COLM)}, (2026).
+\newblock arXiv:2607.21596; official repository
+  \url{https://github.com/DEFENSE-SEU/FlowEvo}.
 
 \bibitem{automationbench}
 Daniel Shepard and Robin Salimans.
@@ -66,6 +79,13 @@ Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik
 \newblock Reflexion: Language agents with verbal reinforcement learning.
 \newblock arXiv:2303.11366, 2023.
 
+\bibitem{shu2026agentcl}
+Yiheng Shu, Bernal~Jim{\'e}nez Guti{\'e}rrez, Saisri~Padmaja Jonnalagedda,
+  Yuguang Yao, Huan Sun, and Yu~Su.
+\newblock {AgentCL}: Toward rigorous evaluation of continual learning in
+  language agents.
+\newblock arXiv:2606.02461v3, 2026.
+
 \bibitem{singh2026agentplasticity}
 Harman Singh, Anton Bakhtin, Rulin Shao, Gabriel Synnaeve, Ilia Kulikov, Rob
   Fergus, Sanjeev Arora, Kurt Keutzer, Jason Weston, Anuj Mahajan, and Anirudh
@@ -73,16 +93,40 @@ Harman Singh, Anton Bakhtin, Rulin Shao, Gabriel Synnaeve, Ilia Kulikov, Rob
 \newblock Agent plasticity: Measuring self-improvement through experience.
 \newblock arXiv:2610.08902v1, 2026.
 
+\bibitem{wahi2026proctor}
+Vansh Wahi.
+\newblock {LLM}-as-a-judge is not an oracle: Why self-improving agents need
+  deterministic guardrails.
+\newblock arXiv:2609.02246v1, 2026.
+
 \bibitem{voyager}
 Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
   Linxi Fan, and Anima Anandkumar.
 \newblock Voyager: An open-ended embodied agent with large language models.
 \newblock arXiv:2305.16291, 2023.
 
+\bibitem{wang2026sage}
+Yihao Wang, Linhan Xia, Rui Liu, Zhaofeng Zhang, Hongyu Wu, Yang Yang, Jinglu
+  He, Yu~Guo, and Kai Lei.
+\newblock {SAGE}: A statistical acceptance gate for self-evolving agents.
+\newblock arXiv:2609.36043, 2026.
+
+\bibitem{xiong2026trace}
+Wenjun Xiong, Shengtao Zhang, Shangding Gu, Bo~Tang, Zhiyu Li, Feiyu Xiong,
+  Ying Wen, and Muning Wen.
+\newblock {TRACE}: Governing memory validity in evolving multi-agent systems.
+\newblock arXiv:2609.33517, 2026.
+
 \bibitem{xiong2026ease}
 Zhen Xiong and Qiaoyu Tan.
 \newblock {EASE}: Behavior-adaptive skill curation for self-evolving agents.
 \newblock arXiv:2609.36746v1, 2026.
+
+\bibitem{xu2026bsgva}
+Xiaonan Xu and Wenjing Wu.
+\newblock Validation evidence in {LLM} repair agents: How much of what passes
+  actually tests the bug?
+\newblock arXiv:2607.28871, 2026.
 
 \bibitem{yu2026executionconsistency}
 Zhe Yu, Zixuan Wang, Peidong Wang, Hehai Lin, Ruochen Zhao, and Chengwei Qin.

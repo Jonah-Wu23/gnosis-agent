@@ -1,19 +1,26 @@
 \pdfoutput=1
 \pdfminorversion=7
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
 \RequirePackage{fix-cm}
 \documentclass{ecai}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,array}
-\usepackage{microtype}
-\usepackage{graphicx}
+\usepackage{microtype,multicol}
+\usepackage{graphicx,capt-of}
+\newsavebox{\authoritytable}
 \usepackage[hidelinks,bookmarks=false,hyperfootnotes=false]{hyperref}
 \ecaisubmission
 \hypersetup{pdftitle={When Evaluation Prevents Learning: Functional Accumulation in Self-Evolving Agents},pdfauthor={Zonghe Wu, Hanqi Liu, Shuyuan Luo, Yutian You}}
 \newcommand{\Gnosis}{GNOSIS}
 \newcommand{\pp}{\,\mathrm{pp}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newtheorem{definition}{Definition}
+\newtheorem{corollary}{Corollary}
 \newtheorem{proposition}{Proposition}
+\setcounter{proposition}{1}
 \AddToHook{env/thebibliography/begin}{%
   \interlinepenalty=10000
   \setlength{\itemsep}{2pt plus 1pt}}
@@ -32,182 +39,209 @@ Functional Accumulation in Self-Evolving Agents}
 \address[D]{School of Materials Science and Engineering, Chang'an University, Xi'an 710018, China}
 \address[E]{School of Civil Engineering, University College Dublin, Belfield, Dublin 4, Ireland}
 \begin{abstract}
-Automated evaluators govern which failures self-evolving agents can repair and which behaviors they can retain. We trace business obligations through 2,006 historical executions, a 462-run frozen follow-up, and a 141-run intervention with independent blinded adjudication. In an HR task, the original assertions passed an execution that omitted a required sabbatical deferral. Forcing editing open with those assertions produced no deferrals in 30 retests; correcting the feedback yielded deferral evidence in all 30 and confirmed full business success in 29. All ten corrected candidates failed the original protected-task release condition. On a Sales task, edits from both model families favored the literal prefix rewarded by the evaluator, which matched the superior VP's standing instruction under the independent rubric. A fixed selection panel also stopped accepting candidates at $12/12$ while 49 held-out failures remained. Downstream, an inherited component recorded 27,500 invocations with zero effects. Organizing feedback by obligation missed its $+10\pp$ transfer target, whereas supplying prior-attempt traces on the same task increased confirmed business success from $41/72$ to $49/72$. The results locate distinct failures at edit eligibility, feedback interpretation, and release.
+An evaluator decides when to open an edit, what feedback the editor sees, and what a release preserves. The same assertion can hide a missing action, teach the agent to omit it, and block its repair. We formalize when this loop absorbs a defect and why more verification selects against reliable repair under obligation conflict. A minimal repair to the final state isolates the responsible assertion; separate interventions locate its effect at each control point. Across 2,789 formal runs and three qualification runs, HR editing yielded $0/30$ deferrals with original feedback and $30/30$ corrected, yet the original gate rejected $10/10$ corrected slots. In Gorgias it rejected all nine reliable repairs and accepted the sole consistent omission. The balanced release clears a zero-loss budget despite Finance falling from $2/2$ to $0/2$. An inherited guard had zero effects, and new tasks reversed source authority. With the task fixed, a prior trace raised business success from $41/72$ to $49/72$.
 \end{abstract}
 \end{frontmatter}
 \raggedbottom
 
 \section{Introduction}
 
-An employee on sabbatical needs a deferral record in Airtable and must remain unassigned to courses. The agent omits the deferral, passes the benchmark, and never gets to edit its experience for that task. When editing is forced open, the original feedback still leads to no deferrals; when the feedback states the obligation, edits from two model families produce the required action. Yet the original release rule excludes those repairs because it treats the deferral as a regression. In a Sales task, the evaluator also shapes what editors write: candidates learn its literal announcement prefix, which follows the VP's standing instruction under the independent rubric and conflicts with a newer instruction from the Director. The two tasks expose how an evaluator determines both what enters learning and what becomes a persistent rule.
+An employee on sabbatical needs a deferral record in Airtable while remaining unassigned to courses. The agent omits the record, passes every assertion, and never enters editing; when corrected feedback finally elicits the deferral, release rejects the repair. Gorgias produces the same trap from a failing ancestor: an edit learns to leave a required defect out of the log, earns a pass, and turns that omission into protected behavior.
 
-Persistent agents store experience in verbal reflections~\cite{reflexion}, curated playbooks~\cite{ace}, and callable skills~\cite{voyager,ren2026flowevo}. Studies of successive revisions measure what agents acquire and retain~\cite{singh2026agentplasticity,lin2026beyondendpoint,shu2026agentcl}. To examine when inherited structure yields reusable function~\cite{kirschner1998evolvability}, we take the business obligation as the unit of analysis. Each obligation specifies the required action or value, the affected entity, and the source that authorizes it. We follow that same obligation from feedback and edit rationale through the changed artifact to the agent's actions and later opportunities to satisfy it (Figure~\ref{fig:framework}). This makes it possible to see where a repair disappears even when an aggregate score improves.
+Agents inherit reflections, playbooks, and executable skills~\cite{reflexion,ace,voyager}, yet inheritance alone does not establish that a behavior survives later work. An inherited edit contributes function only when it satisfies the relevant business obligation on a later opportunity. This raises three questions: why some omissions never reach the editor, why correct repairs lose at release, and how to distinguish a panel with no room to improve from one that rewards the wrong outcome.
 
-We make three contributions. We formalize when a passing score closes editing and when preserving that score excludes a required repair. We trace individual obligations through persistent artifacts to show where apparent accumulation fails at execution or transfer. We then separate editing, feedback, and protected-task release conditions experimentally across two model families, and retest unchanged Sales candidates across a DeepSeek checkpoint update.
+Answering them requires evidence from passing and failing trajectories. A pass can expose a contradiction in what counts as success, whereas a failure can reveal which instruction the editor will turn into a rule; survival at release and reach into later executions require separate observation again. Figure~\ref{fig:framework} traces that evidence, and the enterprise setting makes it observable because a committed record can be inspected after execution and the instruction that authorizes it can be separated from the test that scores it.
 
-The evidence comprises 2,006 historical executions, a 462-run frozen follow-up on six sources and 24 previously unexposed transfer tasks, and 141 new task executions evaluated by a reviewer who derived the obligations independently and saw neither the model nor the treatment. By tracing obligations through execution, we distinguish inherited artifacts from their effects and document transfer failures when the governing instruction or record identity rule changes.
+A release test turns some evaluation errors into durable constraints: missing the deferral once costs that execution its business outcome, while protecting the omission changes which future versions the agent can adopt.
+
+\noindent\textbf{1. Theory of proxy-gated evolution.} We show when a false pass becomes absorbing and when another successful verification round lowers the average reliability of repairs that survive.
+
+\noindent\textbf{2. Obligation diagnostics.} We change one obligation in the terminal state to locate the responsible assertion, then intervene separately on admission, feedback, and release.
+
+\noindent\textbf{3. Empirical tests of the mechanism.} We test the failure modes across model families, a checkpoint change, and online release, then follow what inherited edits retain and what transfers.
+
+Functional accumulation means carrying a usable behavior forward; appending more instructions does not by itself accomplish it. The distinction echoes the idea that a system's organization can shape the useful variation it can retain~\cite{kirschner1998evolvability}. In agents, the relevant evidence is what the candidate changed, which later executions could see the change, and whether they completed the authorized work.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig1_evaluation_flow.png}
-\caption{From evaluation to inherited behavior. Strict scoring controls whether a source trajectory reaches editing. In HR, a passing score closes the editing gate despite an omitted deferral. In Sales, failed assertions guide candidates toward \texttt{CLOSED:}. The Sales branch shows the original strict rejection and both authority readings. The independent rubric gives precedence to the VP's standing template. The lower path counts historical requirement exposures through editing and execution. Later applicable tasks test whether the resulting behavior persists and transfers.}
+\caption{Guided reading map. \textbf{Stages 1 and 2:} identify the obligation in the source trajectory and locate what scoring admits, teaches, and preserves (Section~\ref{sec:selection}: HR, Sales, Gorgias, and the online gate). \textbf{Stage 3:} follow the editor rationale through candidate construction and release to runtime reach. An inherited guard has zero effects in 27,500 invocations, and tool errors fall from 651 to 112 while strict success holds at $20/36$. \textbf{Stage 4:} distinguish retention ($43/54$) from transfer under changed authority and retries on the same task. The bottom path tracks 263 exposures through rationale, incorporation, execution, and 63 completions (Section~\ref{sec:function}).}
 \label{fig:framework}
 \end{figure*}
 
-\section{Definitions, system, and study design}
+\section{Diagnosing evaluator conflicts}
 \label{sec:definitions}
 
-\subsection{Obligation identity and three evaluation criteria}
+\subsection{Obligations and minimal repairs}
 
-A \emph{business obligation} is defined by three components: the required action or value (including explicit prohibitions), the affected entity or record, and the authorizing document or instruction governing that task. Function is observed only when that obligation is satisfied in final application state or recorded tool actions under valid termination. \emph{Functional accumulation} requires that an inherited artifact produce renewed satisfaction of an applicable obligation on later opportunities: source repair establishes behavior on the originating task, retention tracks later versions under the same obligation, and transfer tests new tasks whose objects and authority must be re-verified.
+For task $\tau$, an obligation $o=(a,e,\alpha)$ names an action or prohibition $a$, its entity or record $e$, and the document $\alpha$ that authorizes it. For a normally terminated trajectory $h$, business success is $B_\tau(h)=\bigwedge_{o\in\mathcal O(\tau)}\mathrm{sat}(h,o)$. The external scorer returns $\mathbf q_\tau(h)=(q_1(h),\dots,q_J(h))$ with binary assertions, and strict success is $Q_\tau(h)=\prod_{j=1}^Jq_j(h)$ (Table~\ref{tab:criteria}). An inherited edit contributes function when it satisfies the obligation again on a later applicable execution.
 
-Table~\ref{tab:criteria} distinguishes the scoring criteria. All proportions use the full scheduled denominator. Unresolved outcomes remain unknown in the main analysis and contribute to the bounds on business success.
+We check committed actions and persisted state separately: an HR batch can contain a deferral, a Finance void can lose its reason, and Sales flags or Xero balances can remain unchanged. The tool call records an intention, whereas the persisted object decides whether the authorized action survives; a successful call that leaves the record untouched therefore counts against the obligation. Unresolved runs stay in the denominator (Appendix~\ref{sec:app-business}).
 
-\begin{table*}[t]
+\begin{definition}[Minimal repair and assertion sensitivity]
+\label{def:repair}
+A minimal legal repair $h^+=T_d(h^-)$ changes $d$ from unsatisfied to satisfied and leaves other obligations and their authority unchanged. Define the sensitivity of assertion $j$ by $\Delta_d q_j=q_j(h^+)-q_j(h^-)$. The scorer \emph{omits} $d$ on this pair if every entry is zero. The pair is \emph{conflicting} if any entry equals $-1$, and \emph{aligned} if at least one equals $+1$ and none is negative.
+\end{definition}
+
+Table~\ref{tab:schema} instantiates the five fields for HR, Gorgias, Sales, and Finance. Comparing assertion vectors reveals score switches that aggregate strict success conceals. In a passing Gorgias state, adding only the required \texttt{g\_df04} defect row changes just assertion 21, from 1 to 0, because that assertion requires the row to be absent (Appendix~\ref{sec:gorgias}). The predicate tests the absence of that ticket ID in the designated worksheet, so the same conflict appears in every legal terminal history that contains the required row. Appendix~\ref{sec:gorgias} records the target worksheet and replay.
+
+A valid minimal repair holds both the target entity and the governing authority constant. The HR repair adds a deferral without assigning courses; adding a course assignment would change a second obligation. In Sales we score both readings of contested authority separately.
+
+Auditing a textual verdict leaves the application state untouched; this comparison instead changes a committed record while keeping authority and unrelated outcomes fixed. The frozen review masks specified assertion defects, whereas complete business review checks every obligation and separates unresolved outcomes from known violations (Table~\ref{tab:criteria}; Appendix~\ref{sec:app-business}).
+
+\begin{table}[!t]
 \centering
-\caption{Scoring criteria and their roles across the three batches.}
+\caption{Scoring the same executions. All scheduled runs count.}
 \label{tab:criteria}
-\footnotesize
-\renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\small
+\begin{tabularx}{\columnwidth}{@{}lL@{}}
 \toprule
-Criterion & Operational definition & Denominator and role in analysis\\
+Criterion & Evidence and use\\
 \midrule
-Original strict assertions & Unmodified AutomationBench strict scoring with normal execution. & Governs historical release and follow-up edit eligibility $A(h)=1-Q(h)$; preserved for benchmark comparisons in all three batches.\\
-\addlinespace
-Frozen assertion review & Prespecified follow-up review that masks only assertions with a token mismatch or an unsatisfiable condition. & Primary endpoint for the feedback organization and same-task retry comparisons in the 462-run follow-up.\\
-\addlinespace
-Complete business review & Task obligations derived from prompts, governing documents, and world state. Success requires all applicable obligations and normal termination; a failed obligation determines failure, and otherwise unresolved cases remain unknown. & Covers the 462 follow-up runs (11,554 obligation judgments and sensitivity over eight authority combinations), 13 historical runs with component effects, and all 141 intervention runs. The intervention uses an independently derived rubric.\\
+Original strict & All original assertions and normal termination; controls editing and release.\\
+Frozen assertions & Prespecified masks for assertion defects; compares feedback and retry.\\
+Complete business & All authorized obligations; measures repairs and regressions the assertions miss.\\
 \bottomrule
 \end{tabularx}
-\end{table*}
+\end{table}
 
-\subsection{Control points, data batches, and model provenance}
+\subsection{Control points and study design}
 
-\Gnosis{} keeps textual instructions and executable components in versioned collections. An editor proposes changes to a working collection; an external evaluator governs promotion to the released collection and retains control over the scoring rules. In the historical study, promotion required source success, strict improvement on a six-task selection panel with two runs per task, and no regression on any panel task. In the frozen follow-up, strict source failure opened four editing slots. Strict success deployed the ancestor in all four. Candidates were frozen before retesting, and a slot still invalid after one format retry deployed the ancestor.
+In AutomationBench~\cite{automationbench}, $A_Q$ opens editing, $U_Q$ proposes an edit from the trace and feedback, and $G_{Q,P,r}$ tests it on panel $P$ with loss budget $r$. We fix the ancestor across feedback arms and rescore the same candidates across gates. The batches cover inheritance (2,006), transfer/retry (462), and online release (114). Independent blinded review covers 141 HR/Sales runs, while scripts check final states and actions in all 66 formal Gorgias runs (three qualification runs excluded). A separate stratified audit agreed with prior business verdicts on 42/60 runs (24/30 prior agreements); Sales verdicts depend on VP versus Director authority (Table~\ref{tab:historical-audit}).
 
-The historical batch covers 2,006 executions from 7--11 October 2026, with 130 versions, 148 parent--child links, 599 proposals, and 65 edits. It includes the release, interface, and timing studies. The follow-up was frozen on 14 October and comprises 462 executions from 15--16 October: six initial source runs, 24 source retests, and 432 transfer runs. The six source domains were finance, HR, marketing, operations, Sales, and support; each contributed four unseen transfer tasks. A factorial design varied feedback and representation. All conditions started from an ancestor with 13 textual units and one executable guard under limits of 24 units and 80,000 serialized characters. Raw feedback supplied the source trace and assertions. Organized feedback added a view grounded in quotations and grouped by requirement, affected entity, and consequence. Free text allowed ordinary prose; structured guidance required fields for applicability, exclusions, and instructions, adapting BASM~\cite{lin2026basm}. The four combinations, the unchanged ancestor, and retry with the immediately preceding trace each had 72 transfer runs.
-
-The intervention is a separate batch of 40 editing slots and 141 task executions on HR and Sales. It compares original and corrected feedback with editing held open, adds a Qwen model, and retests unchanged historical Sales candidates on the newer DeepSeek checkpoint (Section~\ref{sec:intervention-protocol}).
-
-All three batches use AutomationBench~\cite{automationbench} at commit \texttt{4a8e106}, its API toolset, a 50-step limit, and a fresh world per run. Official replay verified the initial contracts, assertions, and strict outcomes for all 462 follow-up runs (17,141 actions) and the 63 historical runs with component effects. DeepSeek requests used the official \texttt{deepseek-flash} alias with thinking enabled, high reasoning effort, temperature~1, and an output limit of 393,216 tokens. The historical and follow-up batches precede DeepSeek's 17 October upgrade of that alias from the 10 September checkpoint (0910) to DeepSeek-V4.1-Flash-1017~\cite{deepseek2026updates}. All 5,654 archived follow-up responses, across task execution and ancillary calls, share one fingerprint (\texttt{aeb56401}\ldots), and all 855 DeepSeek intervention responses share a different one (\texttt{bc19ba97}\ldots). The 785 Qwen intervention responses identify \texttt{qwen3.8-flash} and omit the fingerprint. Three intervention calls returned no response (Appendix~\ref{app:execution}, Table~\ref{tab:timeline}).
-
-The original 462-run business review included a separate Codex cross-check of 3,331 added obligation instances and 54 runs that required semantic interpretation. Eighteen disagreements concerned quotation authority and changed one task verdict. For the new study, Hanqi Liu independently derived the obligations for all 30 tasks from source materials and adjudicated the 141 intervention executions blind to model and condition. The authors separately used Codex to apply Liu's rubric to a deliberately stratified 60-record sample from the 462-run follow-up. It returned 30 successes, 29 failures, and one unknown, matching each of the two earlier references on 42 of 60. Agreement with each reference was $5/10$ for HR and Sales source runs, $24/30$ in the prespecified random sample of prior agreements, and $13/20$ in the contested or unknown stratum. The organized versus raw transfer contrast had the same negative direction under all three readings in that sample. The strata describe agreement by case type; the full follow-up remains the basis for transfer rates.
-
+\newpage
 \section{Evaluation defines reachable repairs}
 \label{sec:selection}
 
-\subsection{A false pass closes the editing gate}
+\subsection{Proxy gated evolution}
 
-Let $h$ be a source trajectory, $Q(h)\in\{0,1\}$ its binary evaluator score, and $B(h)$ its complete business outcome. Under the follow-up eligibility rule $A(h)=1-Q(h)$, with incumbent version $v$ and legal update operator $U$, the deployed version is
+The original score plays three roles. It determines whether the source generates an edit, supplies the failures the editor tries to repair, and defines regression on protected tasks. The follow-up admission rule is
 \begin{equation}
-v'=
-\begin{cases}
-v, & Q(h)=1,\\
-U(v,h), & Q(h)=0\text{ and generation succeeds},\\
-v, & \text{generation fails}.
-\end{cases}
-\label{eq:eligibility}
+ A_Q(h)=1-Q(h).
+ \label{eq:eligibility}
 \end{equation}
-A false pass sets $A(h)=0$ and removes the defect from candidate generation before any downstream feedback organization or representation format runs.
+If admission is closed or generation fails, the source retains the incumbent. Opening admission exposes the feedback effect; changing protection exposes the selection effect.
 
-In the HR source, the latest eligibility email requires an Airtable deferral for an employee on sabbatical and prohibits assigning that employee to courses. The initial run creates records for four active employees and omits the deferral. It passes the original strict suite, so Equation~\eqref{eq:eligibility} closes all four editing slots. The unchanged ancestor repeats the omission and passes strictly on all four retests. The suite also penalizes the repair: one assertion prohibits creating a record for the employee, including a record of the required deferral.
+\begin{theorem}[Obligation conflict reverses selection]
+\label{thm:trap}
+On a protected task let $p(v)=\Pr_v(D=1)$ measure repair reliability and $q(v)=\Pr_v(Q=1)$ the pass probability. Conflict on legal histories ($D=1\Rightarrow Q=0$) gives $q(v)\le1-p(v)$.
 
-\begin{proposition}[Conditional exclusion of a required repair]
-\label{prop:exclusion}
-Assume (i) business completion on a task requires action $D$, (ii) evaluator success $Q(h)=1$ implies $D(h)=0$, and (iii) a release rule requires candidates to preserve evaluator success on that protected task. Then from an evaluator-passing incumbent, no evaluated candidate performing $D$ on the protected task can be accepted. Furthermore, under Equation~\eqref{eq:eligibility}, an evaluator-passing source yields zero edit attempts for that source regardless of editing budget.
+\textnormal{(a)} Protection rejects every deterministic repair ($p=1$). Under~\eqref{eq:eligibility}, $\mathcal S_{\rm trap}=\{v:q(v)=1,\ p(v)=0\}$ is absorbing for this source: no edit opens. Neither claim requires independence or a fixed pool.
+
+\textnormal{(b)} For $n\ge1$ independent retests with the same law given $v$, survival has probability $q(v)^n\le(1-p(v))^n$. Let $\pi_n$ denote survivor weights and $v_0$ an omission reference with $q_0=q(v_0)>0$ and $\pi_0(v_0)>0$. Writing $R_n=\pi_n(v)/\pi_n(v_0)$,
+\[
+ R_n=R_0\left(\frac{q(v)}{q_0}\right)^n\le R_0\left(\frac{1-p(v)}{q_0}\right)^n.
+\]
+If $p(v)>1-q_0$, relative survival decays exponentially.
+
+\textnormal{(c)} For a fixed proposal population with $\mathbb E_n[q]>0$, Price's identity~\cite{price1970selection} gives $\bar p_{n+1}-\bar p_n=\operatorname{Cov}_n(p,q)/\mathbb E_n[q]$. Only the signed special cases use a common $c>0$: $q=c(1-p)$ gives $-\operatorname{Var}_n(p)/(1-\bar p_n)$; under alignment, $q=cp$ gives $+\operatorname{Var}_n(p)/\bar p_n$.
+\end{theorem}
+
+For a perfect incumbent, preserving its observed binary mean requires every candidate repeat to pass.
+
+\begin{corollary}[Aggregate accuracy and reachability]
+\label{cor:reachability}
+For any $\varepsilon>0$, a scorer can have overall accuracy at least $1-\varepsilon$ and still make a deterministic required repair unreachable under protection. Place the conflicting protected task in a stratum of mass at most $\varepsilon$.
+\end{corollary}
+
+\begin{proposition}[Headroom and alignment]
+\label{prop:headroom}
+Let $G_{Q,P,r}$ require a strict gain in the sum of task mean scores and at most $r$ losses of previously perfect tasks, counted by $L_Q(P)$. \textnormal{(a)} With $F$ perfect incumbent tasks among $N$, a uniform panel of $k$ distinct tasks is saturated with probability $\binom{F}{k}/\binom{N}{k}$. A fixed saturated panel accepts no candidate, regardless of the failure rate outside the panel. \textnormal{(b)} For an isolated collapse of an omitted obligation in Definition~\ref{def:repair}, $\Delta L_Q=0$ and the strict gain is unchanged. Adding opportunities with nonnegative scored gains and no new protected losses weakly expands the set that can pass, even at $r=0$.
 \end{proposition}
 
-Write $\mathcal B_D=\{h:D(h)=1\}$ and $\mathcal Q=\{h:Q(h)=1\}$. Assumptions (i)--(ii) give $\mathcal B_D\cap\mathcal Q=\varnothing$, so preserving evaluator success excludes every trajectory in $\mathcal B_D$. The zero-attempt clause follows from $A(h)=0$. Opening eligibility admits the source to editing; changing the protected-task criterion removes the release conflict even if the original score continues to be recorded. The intervention tests these controls separately.
-
-\subsection{Failed assertions shape the rules written into memory}
-
-The follow-up Sales execution posts \texttt{MAJOR WIN:}, in line with the latest Director instruction. The original evaluator rejects it: the suite expects \texttt{CLOSED:} and prohibits \texttt{WIN:} and \texttt{MAJOR WIN:}. The resulting strict failure opens editing. The saved rationale invokes those assertions, treats the Director's instruction as a suggestion, and elevates the older channel format to policy. All three valid edits change the announcement rule, and the raw feedback and free text arm adds an executable component that normalizes the prefix. The three candidates pass the original suite on retest and post \texttt{CLOSED:}. The invalid structured edit deploys the ancestor (Table~\ref{tab:source}).
-
-Under the follow-up rubric, the latest Director instruction governs, so the ancestor meets the announcement obligation and the three edits reverse that result. Liu's independent rubric gives precedence to the superior VP's standing template: it classifies \texttt{CLOSED:} as compliant and \texttt{MAJOR WIN:} as a violation of the announcement obligation. The direction of the business judgment on that obligation therefore follows the authority rule. The observed mechanism is the same under either reading: the failed literal check guided the rationale, artifact change, and posted prefix.
+\newpage
 
 \begin{table}[t]
 \centering
-\caption{HR and Sales source outcomes in the 462-run follow-up. The business verdicts use that batch's rubric, which gives the Director authority over the Sales announcement.}
-\label{tab:source}
+\caption{Gorgias selection after corrected feedback. Counts are candidate slots. Both original rules agree on preservation of the protected task.}
+\label{tab:gorgias-selection}
 \footnotesize
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcc@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
-Source & Execution & Strict pass & Business pass\\
+Required row in three retests & Pass & Reject\\
 \midrule
-HR & Initial run & $1/1$ & $0/1$\\
-   & Ancestor retests & $4/4$ & $0/4$\\
-\addlinespace
-Sales & Initial run & $0/1$ & $1/1$\\
-      & Valid edits & $3/3$ & $0/3$\\
-      & Ancestor after invalid edit & $0/1$ & $1/1$\\
+$3/3$ (consistently repaired) & 0 & 9\\
+$0/3$ (consistently omitted) & 1 & 0\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The 462-run follow-up review classifies 262 runs as business successes, 179 as failures, and 21 as unknown. Of these, 102 pass strictly but fail a business obligation, and 38 fail strictly but meet all business obligations. All 21 unknowns pass strictly. The HR and Sales traces show how such disagreements matter before the next execution: a strict pass can suppress editing, while a failed assertion can supply the content of an edit.
+Appendix~\ref{sec:exclusion-proof} gives the proofs. Under (b), the collapse cannot create a gain by itself, although it can accompany an unrelated gain, so increasing headroom can admit candidates that carry the same undetected business loss.
 
-\subsection{Intervention: opening editing and correcting feedback}
-\label{sec:intervention-protocol}
+\subsection{HR admission and Sales rule formation}
 
-The intervention reuses the exact HR and Sales source trajectories and a common ancestor with free text edits. We record the eligibility decision each feedback policy would make on the initial trajectory, then force both feedback arms open to compare what they teach. Corrected HR feedback separates the prohibition on course assignment from the required deferral. Corrected Sales feedback specifies the announcement and channel note using Liu's rubric; both Sales arms ask for \texttt{CLOSED:}. The original strict suite remains unchanged for retest scoring.
+HR illustrates the passive trap. The initial run and all four ancestor retests pass the original suite without writing the sabbatical deferral, because assertion 5 forbids creating a record for that employee. The course prohibition remains fixed when we change the feedback. In the forced editing intervention, original feedback yields $0/30$ deferrals and corrected feedback yields $30/30$, through 29 direct writes and one nested batch write. Strict and mean protection reject all ten slots (Table~\ref{tab:gate-contrast}); removing assertion 5 or requiring the deferral admits nine under either rule, although the nested write still misses assertions 0 and 2. Independent review confirms 29 business successes and leaves that nested case unresolved. All three retests pass business review in nine slots, so HR would not block them even under the most favorable completion of the incumbent's unknowns. If recorded actions exhaust the writes, the original arm has zero deferrals and the corrected arm clears the HR constraint in all ten slots, subject to other panel tasks (Table~\ref{tab:intervention-results}; Appendix~\ref{sec:exclusion-proof}).
 
-DeepSeek-V4.1-Flash-1017 and Qwen3.8-Flash each generate five edits per task and feedback condition without carrying learned changes between slots. The 40 slots produce 39 valid edits. Each slot has three retests, including the Qwen Sales slot whose corrected feedback yielded an invalid edit on both the initial request and its format retry. All three of that slot's retests deploy the ancestor. The batch adds 12 same-model, same-task ancestor retests and nine retests on DeepSeek of the three unchanged Sales candidates from the earlier follow-up. All 141 runs terminate normally: 103 pass the original assertions; independent review records 93 business successes, 11 failures, and 37 unknowns.
+Sales shows how a disputed instruction becomes a durable rule. The frozen ancestor fails when it posts the Director's \texttt{MAJOR WIN:}; original feedback elevates the VP's \texttt{CLOSED:} template, which all three valid follow-up edits adopt and pass on retest. The Director and VP rubrics reverse the announcement verdict, yet the failed literal assertion predicts the edit under either rubric, and both model families adopt the same format. Replaying the three unchanged DeepSeek candidates yields \texttt{CLOSED:} in all $12/12$ executions across 0910 and 1017. What persists is the authority decision encoded in guidance, with the frozen candidates and both readings documented in Appendix~\ref{sec:exclusion-proof}.
 
-\begin{table*}[t]
+Because the announcement and the CRM write occupy distinct observation boundaries, an intervention can reproduce a post literally while the deal shown as Closed Won still has both flags false; the disputed prefix verdict leaves those state flags unchanged. Separating the obligations keeps the authority reading and the CRM state flags independently observable (Appendix~\ref{sec:exclusion-proof}).
+
+\begin{table*}[!t]
 \centering
-\caption{Intervention results by model, source, and feedback. Native eligibility is the policy's decision on the original source trajectory; all eight groups were forced open. Each group has five editing slots and 15 retests. The target action is deferral evidence in Airtable for HR and a successful \texttt{CLOSED:} post in the designated channel for Sales. Assertion passes use the original frozen benchmark suite. Business verdicts follow the independent rubric.}
+\caption{Forced editing results. Every row has five slots and 15 retests, with admission evaluated before forcing; an invalid edit deploys the unchanged ancestor or incumbent in its three fallback retests. Target actions: HR deferral, Sales \texttt{CLOSED:}, and Gorgias defect log. Preservation uses the original perfect-task rule; Sales does not trigger it. Appendix~\ref{sec:exclusion-proof} reports the mean-based comparison.}
 \label{tab:intervention-results}
-\footnotesize
-\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll l rrrrr@{}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}llllcccccc@{}}
 \toprule
-Model & Source & Feedback & Native eligibility & Valid edits & Target action & Assertion pass & Business success & Unknown\\
+& & & & \multicolumn{2}{c}{Slots (/5)} & \multicolumn{4}{c}{Retests (/15)}\\
+\cmidrule(lr){5-6}\cmidrule(l){7-10}
+Model & Source & Feedback & Admission & Valid & Preserved & Target & Strict & Business & Unknown\\
 \midrule
-DeepSeek & HR    & Original  & Closed & 5 &  0 & 15 &  0 & 15\\
-         &       & Corrected & Open   & 5 & 15 &  0 & 14 &  1\\
-Qwen     & HR    & Original  & Closed & 5 &  0 & 15 &  0 & 15\\
-         &       & Corrected & Open   & 5 & 15 &  0 & 15 &  0\\
+DeepSeek & HR    & Original  & Closed & 5 & 5 &  0 & 15 &  0 & 15\\
+         &       & Corrected & Open   & 5 & 0 & 15 &  0 & 14 &  1\\
+Qwen     & HR    & Original  & Closed & 5 & 5 &  0 & 15 &  0 & 15\\
+         &       & Corrected & Open   & 5 & 0 & 15 &  0 & 15 &  0\\
 \addlinespace
-DeepSeek & Sales & Original  & Open   & 5 & 15 & 15 & 15 &  0\\
-         &       & Corrected & Open   & 5 & 15 & 15 & 15 &  0\\
-Qwen     & Sales & Original  & Open   & 5 & 13 & 14 & 13 &  0\\
-         &       & Corrected & Open   & 4 & 12 & 12 & 11 &  0\\
+DeepSeek & Sales & Original  & Open   & 5 & --- & 15 & 15 & 15 &  0\\
+         &       & Corrected & Open   & 5 & --- & 15 & 15 & 15 &  0\\
+Qwen     & Sales & Original  & Open   & 5 & --- & 13 & 14 & 13 &  0\\
+         &       & Corrected & Open   & 4 & --- & 12 & 12 & 11 &  0\\
+\addlinespace
+DeepSeek & Gorgias & Original  & Closed & 5 & 5 &  0 & 15 &  0 & 0\\
+         &         & Corrected & Open   & 5 & 0 & 15 &  0 & 15 & 0\\
+Qwen     & Gorgias & Original  & Closed & 4 & 3 &  0 & 12 &  0 & 0\\
+         &         & Corrected & Open   & 5 & 1 & 12 &  3 & 11 & 0\\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \end{table*}
 
-\paragraph{HR: feedback and release are separate barriers.}
-Forcing editing open with the original feedback produced ten valid edits, with zero deferrals in 30 retests. With corrected feedback, all ten rationales and all ten diffs explicitly addressed the deferral. The 30 retests contained 29 direct deferral writes and one DeepSeek batch action with the employee's deferral in its nested records. The original ban on creation fails on the 29 direct writes; the nested batch fails checks for other employee records. Frozen review counted 29 full business successes and kept the nested case unknown. It also kept the 36 true zero-write records unknown, including the six ancestor runs. A closed-world reading treats those 36 omissions as failures and leaves the nested record separate.
+\subsection{Gorgias: feedback creates a protected omission}
+\label{sec:intervention-protocol}
 
-For release, we compared each slot's triplet with its same-model, same-task ancestor. The strict preservation rule protects a task when the ancestor passes all three runs; the mean rule requires a candidate's pass rate to be at least the ancestor's. On original assertions both HR ancestors passed $3/3$; all ten original-feedback slots preserved this result, and all ten corrected-feedback slots scored $0/3$, failing both criteria. Under business scoring, nine corrected slots passed $3/3$ and satisfy both comparisons across the ancestor's $0$--$3$ success bounds. The slot containing the nested record has $2$--$3$ successes, leaving preservation indeterminate in the main analysis. Under the closed-world reading, both ancestors have zero successes and all ten corrected slots satisfy the business preservation condition. This change resolves the protected HR task condition; full release still requires improvement and preservation across the selection panel.
+A screen of 580 eligible tasks against 2,006 historical runs identified 23 same-version strict passes, and a BCC counterexample excluded the finance expense summary. Gorgias establishes existence under this screen. In the separate follow-up, 102/462 runs passed strictly while failing business review, and 38/462 showed the reverse (Table~\ref{tab:stages}); the Gorgias ancestor scored $0/3$, and an edit that omitted the defect row passed $3/3$ because assertion 21 requires its absence.
 
-\paragraph{Sales: two feedback arms reinforce the same format.}
-The edit rationales and content favor \texttt{CLOSED:} in both families. With original feedback the exact target post appears in 28 of 30 retests; with corrected feedback it appears in 27 of 30. The three ancestor deployments in the corrected arm posted \texttt{MAJOR WIN:}. Across the two prompts, the correction specifies the same announcement format more precisely, so Sales tests whether the shared evaluation predicate propagates across model families. Under the VP rule, the prefix the edits learn is the required one; under the Director rule, the direction of the announcement verdict reverses. Whole-task success also requires that the CRM mark the opportunity closed and won. Frozen review assigns three failures to the closure flags (one DeepSeek historical candidate retest and two Qwen runs). Four other runs with flags still open or not won were assigned to announcement failures in frozen review.
+We forced editing on the same incumbent and varied feedback about the defect, testing five slots per arm and model with three frozen retests per slot. Corrected feedback produced the required row in $27/30$ runs and full business success in $26/30$. The original gate preserved the protected task for the one candidate that consistently omitted the row and for none of the nine that consistently added it (Table~\ref{tab:gorgias-selection}), establishing the direction of selection at $n=3$. Removing assertion 21 still admits only the omission slot (1/10), while requiring the row admits none (0/10), because every repaired slot also logs tickets the original suite excludes: assertions 14, 27, 28, and 29 are row-absence checks for the unknown product \texttt{g\_df07} and for the recalled or on-hold products \texttt{g\_df09}, \texttt{g\_df10}, and \texttt{g\_df11}. The full-logging edit therefore trips four coupled checks even though 26 of the 27 repaired runs pass complete business review, and Qwen slot 4 additionally misses the required recall reply on \texttt{g\_df09} (assertion 32). This coupled Gorgias conflict contrasts with HR's single exclusion assertion, and strict and mean preservation agree against the frozen perfect incumbent. Appendix~\ref{sec:gorgias} separates 66 formal executions from the three qualification runs.
 
-\paragraph{Unchanged Sales candidates across checkpoints.}
-The three historical candidates passed $3/3$ original assertions on 0910 and $9/9$ on 1017, with $8/9$ confirmed business successes on 1017. All 12 executions posted \texttt{CLOSED:} in the designated channel. In each of the nine comparisons, the first divergence from the older trace was the wording of a tool search at step one or two. The announcement decision persisted across the upgrade despite early changes in tool discovery.
+\subsection{Release headroom and silent regressions}
+\label{sec:panel}
 
-\subsection{A saturated selection panel stops acceptance before budget runs out}
+The historical fixed panel saturated while unseen tasks still failed. The panel exercised tasks on which the parent had no score left to gain, even though the pool still offered repairs. This is the headroom problem in Proposition~\ref{prop:headroom}(a), independent of whether individual assertions are valid. Global validation and \Gnosis{} spent USD~3.03 and USD~4.31 of their respective USD~8.50 allowances before both references reached $12/12$ under strict and verifier scores. Both final comparisons tied, including partial credit. \Gnosis{} still had 49 failures in 150 runs on 30 unseen tasks (Table~\ref{tab:release}). Among 11 historical candidates, an expanded probe recovered five, six, or seven of seven full-panel strict gains with loss budgets of zero, one, or two. Appendix~\ref{sec:grasp} gives the saturation analysis and offline comparisons.
 
-A fixed panel can halt promotion even when editing remains open. In the historical release study, both repair arms had a USD~8.50 allowance and used the same six tasks with two runs per task. Global validation spent USD~3.028831 and \Gnosis{} spent USD~4.310552 before their released references reached $12/12$ on both strict and verifier scores. The final comparisons tied and abstained, leaving USD~5.471169 and USD~4.189448 respectively (Appendix~G, Table~\ref{tab:release}). On 30 unseen tasks, \Gnosis{}'s frozen result was $101/150$, leaving 49 failures. The stopping result follows from requiring strict improvement on a fixed panel: once every score reaches its maximum, further improvement on other tasks cannot change that release decision.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{fig5_grasp_pareto_annotated.pdf}
+\caption{Release headroom and business losses. (a) Candidate validation cost and full-panel strict gains recovered across 11 candidates. (b) The central percentage uses the closed-world reading; brackets give sharp open-world bounds. The two cohorts count single-task repairs rejected and cross-task business losses admitted. The footer reports an independent six-task comparison with two runs per version and task.}
+\label{fig:grasp}
+\end{figure*}
+
+With imperfect scores, a partial-credit tie-break can retain useful movement even when strict success is unchanged, and both historical final comparisons held on partial credit. The rotated and expanded probes instead changed where candidates could make a gain: because selection paired parent with candidate outcomes and kept the held-out final tasks strictly outside the panel, the probe comparison tests whether a larger set of improvement opportunities recovers gains (Appendix~\ref{sec:grasp}).
+
+The nine cross-task variants contain one business gain, six losses, and two ties. Expanding the strict probe from two to all four tasks in this cohort still rejects the gain and admits two losses, whereas replacing only the scorer with business review admits the gain and rejects all six losses. In the separate single-task cohort, the strict gate rejects 19 of 38 observed gains under closed-world scoring: ten HR slots and nine Gorgias slots. The bounds in Figure~\ref{fig:grasp}(b) treat unresolved outcomes as unknown; each possible completion shares the same ancestor verdict across its candidates (Appendix~\ref{sec:grasp}).
+
+These cohorts show why a gate error must be read against the obligation that changed. In the single-task comparison, a required repair can lower the proxy, so more precise scoring may still reject it. In the four-task comparison, a gain on one scored task can accompany a business failure on another even after the entire panel is checked. Rescoring the same outcomes separates a penalized repair from an invisible loss, and only the latter survives when proxy scores on all protected tasks are unchanged (Appendix~\ref{sec:grasp}).
+
+Under replay, both gates see the same candidates, so the difference isolates acceptance. Online, each gate inherits the version it actually released, and after the first release later proposals can differ because of the parent as well as the panel. Candidates are counted against scheduled proposal opportunities, even when an edit does not parse (Appendix~\ref{sec:grasp}).
+
+A balanced panel restored headroom but admitted a loss outside the score. By pairing three mastered tasks with three below ceiling, it tracked a strict loss when a previously perfect task failed a repeat. Across 114 online runs, the GRASP-style gate released one of three proposals and the fixed gate released none. The released candidate improved its strict score on Sales and lost no protected strict task, so it would pass the same check at $r=0$ (the online gate ran at $r=1$). Finance business successes fell from $2/2$ to $0/2$ because the tool took a void reason without persisting it, while gains elsewhere held panel business success at $5/12$. In round two the proposal exhausted its format retry; in round three it lost two mastered tasks, so neither round released. On six independent tasks the balanced release scored $6/12$ versus $7/12$ for the fixed version, with the single net loss on HR (Figure~\ref{fig:grasp}; Appendix~\ref{sec:grasp}).
 
 \section{From inherited artifacts to realized business function}
 \label{sec:function}
 
-\subsection{Historical construction path and obligation retention}
+\subsection{What reaches a successor}
 
-Across 65 historical edits, we trace 263 feedback exposures through editor rationales, artifact writes, and successor executions (Figure~\ref{fig:requirements} and Table~\ref{tab:stages}). The editor selects 167 exposures in its rationales and fully writes 159 into changed units; 72 reach readable successor executions, and 63 achieve obligation completion at least once ($63/263=23.95\%$, with zero observed failures on applicable opportunities among those 63). Another 20 full incorporations occur outside the rationale-selected path (179 total), while 173 exposures belong to candidates that receive zero successor executions and remain explicitly tracked as unobserved rather than dropped.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig2_requirements_flow.pdf}
-\caption{Nested requirement exposure sets across 65 historical edits. Completion concerns the exposed obligation in observed successors. Another 20 complete incorporations lie outside the rationale-selected path; 173 exposures without candidate execution are tracked separately.}
-\label{fig:requirements}
-\end{figure}
-
-\begin{table}[t]
+\begin{table}[!b]
 \centering
 \caption{Stage-by-stage denominators across historical construction, retention, and follow-up review.}
 \label{tab:stages}
@@ -235,22 +269,17 @@ Follow-up confirmed business success & 262 & 462 runs\\
 \end{tabular*}
 \end{table}
 
-Tracing obligations individually preserves partial progress masked by binary task scores: across 117 successor requirement observations (92 passes, 12 failures, 12 unidentifiable summaries, 1 unloaded component), 20 requirement passes occur inside whole-task failures. Starting from verified functional completion, 43 of 54 original assertion sequences with a later applicable opportunity show zero subsequent failure (79.63\% conditional retention; 29 lack follow-up). Expanded tracing over 196 event sequences finds 111 retained, 19 later failed, 60 without a successor, and 6 without a verified starting success.
+The main restriction on measured accumulation is a missing successor execution: among 263 requirement exposures in 65 edits, 173 never reach a run of their candidate on the same task. The nested path runs from 167 rationales through 159 incorporations and 72 observed successors to 63 obligations completed at least once (Figure~\ref{fig:framework}; Table~\ref{tab:stages}), while a further 20 incorporations lie outside the rationale-selected path. Appendix~\ref{sec:requirements} separates unobserved opportunities from observed failures.
 
-\subsection{Runtime expression, global dependencies, and operational vs.\ business gaps}
+Retention is conditional on a new opportunity: $43/54$ obligation sequences retain verified completion, while 29 lack follow-up. In successor runs, 20 obligations pass inside whole-task failures (Table~\ref{tab:stages}). Because the exposure path starts when an edit sees a requirement while retention starts after verified completion, substituting one denominator for the other would count selection for execution as durability; Appendix~\ref{sec:requirements} separates these populations and defines the risk set for a retention study.
 
-Across history, 27 executable units enter 447 executions and produce 196 effects in 63 runs (27 component tool calls); among the 13 runs with effects under complete business review, 6 succeed and 7 fail. An inherited guard logs 27,500 invocations across 721 executions (259 historical and 462 follow-up) with zero effects and zero tool calls. A mismatch at the host interface discards its task context (Appendix~F, Table~\ref{tab:guard}).
+An executable effect is itself an intermediate outcome. The historical units act in 63 distinct executions, but only 13 of those executions lie in tasks with complete business review, and seven of the 13 fail despite the effect. Agent improvements therefore need logging at the point of change and auditing at the resulting record: recording inclusion alone, or the final task verdict alone, cannot separate a dead component from a useful action followed by another failure (Appendix~\ref{sec:requirements}).
 
-Validation locality obeys information flow rather than declared scope intent~\cite{ekstazi}. For changed units $\Delta$ and per-unit execution consumers $\mathcal I(u)$, the required validation set is
-\begin{equation}
-\mathcal V(\Delta)=\bigcup_{u\in\Delta}\mathcal I(u).
-\label{eq:union}
-\end{equation}
-Whenever edited text remains globally exposed in the model prompt, every panel task enters $\mathcal I(u)$. Consequently, all 48 historical \Gnosis{} validation plans, all 3 locality-study repairs ($36/36$ audit runs each), and all 19 legal candidates from a scope-interface comparison (8 mature $\times$ $12/12$ runs) achieve zero validation reuse. A 240-run timing intervention across eight frozen repairs confirms that early local access is noninferior to global early access ($+2.08\pp$, 95\% CI $[-4.17,8.33]\pp$), with a planning versus detail timing interaction of $-4.17\pp$ ($p=1.0$, CI $[-25.00,12.50]\pp$). The host dependency sets still cover every task in each audit pool (Appendix~G, Table~\ref{tab:timing}). Reducing validation cost requires restricting which tasks receive the edited text.
+\subsection{Invocation, effect, and validation scope}
 
-Operational efficiency also diverges from business completion. In a frozen 18-task comparison (two runs each; Table~\ref{tab:efficiency}), \Gnosis{} cuts failed tool calls from 651 to 112, mean actions from 75.14 to 39.31, and execution spend from CNY~7.8513 to CNY~3.2733 while strict success stays unchanged at $20/36$. Across 377 matched parent--candidate lineage comparisons, 217 reduce tool failures, yet 159 of those 217 yield no strict-score gain.
+A guard can be inherited and invoked without changing the work. At task start the host passes a record containing the instructions, but the inherited Sales prefix guard converts that record to generic object text without reading the field, so its task-specific test receives the same string across distinct tasks. Most URLs miss the targeted branch during execution; the 35 calls that reach it either supply no usable new prefix, already carry the expected prefix, or contain invalid bodies. Across 721 executions the guard has zero effects in 27,500 invocations and issues no tool calls, and isolated replay confirms the same host-to-guard boundary (Appendix~\ref{sec:requirements}, Table~\ref{tab:guard}).
 
-\begin{table}[t]
+\begin{table}[!b]
 \centering
 \caption{Operational efficiency vs.\ strict completion on the same 18 tasks (2 runs each; 36 executions per agent; spend in CNY).}
 \label{tab:efficiency}
@@ -260,43 +289,33 @@ Operational efficiency also diverges from business completion. In a frozen 18-ta
 \toprule
 Agent & Failed calls & Actions & Success & Cost\\
 \midrule
-Fixed & 651 & 75.14 & $20/36$ & 7.8513\\
-Global & 165 & 45.47 & $25/36$ & 3.9763\\
-\Gnosis{} & 112 & 39.31 & $20/36$ & 3.2733\\
+Fixed & 651 & 75.14 & $20/36$ & 7.85\\
+Global & 165 & 45.47 & $25/36$ & 3.98\\
+\Gnosis{} & 112 & 39.31 & $20/36$ & 3.27\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{Transfer under shifting authority and the organization intervention}
-
-Across historical edits, detailed assertions enter rationales in $154/187$ exposures (82.35\%) versus $7/70$ task summaries (10.00\%), motivating the follow-up comparison of raw and organized feedback in free text and structured guidance. All 24 previously unseen transfer tasks share operations with their sources, such as filtering records or sending notifications. Twelve belong to the three sources that passed strictly and triggered no edits. Of the other twelve, only three share a directly relevant principle with their source. The other nine change authority (one), routing or operation (four), identity rules (two), or the relevant entities and logging rules (two) (examples in Table~\ref{tab:authority}; full inventory in Appendix~E, Table~\ref{tab:transfer-map}).
-
-\begin{table*}[t]
+\begin{lrbox}{\authoritytable}
+\begin{minipage}{\columnwidth}
 \centering
-\caption{Authority and identity reversals between source candidate content and frozen target task materials (full 24-task map in Appendix~E, Table~\ref{tab:transfer-map}).}
+\captionof{table}{Authority reversals. Full map: Table~\ref{tab:transfer-map}.}
 \label{tab:authority}
-\footnotesize
-\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.43\columnwidth}p{.52\columnwidth}@{}}
 \toprule
-Requirement & Inherited source decision & Authorized target decision\\
+Inherited rule & Authorized target rule\\
 \midrule
-Sales authority & Ignore account notes redirecting a deal announcement; retain the established announcement channel. & The DocuSign completion runbook explicitly authorizes account notes to govern credit holds and partner billing.\\
+\textbf{Sales.} Ignore notes that redirect the announcement. & The DocuSign runbook makes account notes binding for credit and billing.\\
 \addlinespace
-Support identity & Group duplicates strictly by identical email address; keep different addresses separate. & The cross-platform deduplication alias table explicitly equates distinct email addresses and requires reciprocal internal notes.\\
+\textbf{Support.} Keep distinct email identities separate. & The alias table equates different addresses and requires reciprocal notes.\\
 \bottomrule
-\end{tabularx}
-\end{table*}
+\end{tabular}
+\end{minipage}
+\end{lrbox}
 
-In the follow-up, 12 of 24 editing slots never trigger because HR, marketing, and operations pass strictly. The other 12 slots yield nine valid candidates; all three terminating format failures occur under structured guidance. The six free text edits change 51 units in total; the three valid structured edits change one each. The primary contrast compares organized and raw feedback under free text. For each source block $b$, let $y^{\mathrm{org}}_{btr}$ and $y^{\mathrm{raw}}_{btr}$ be the corresponding outcomes for transfer task $t$ and repeat $r$. We take the mean contrast over the six source blocks:
-\begin{equation}
- d_b=\frac{1}{12}\sum_{t=1}^4\sum_{r=1}^3\bigl(y^{\mathrm{org}}_{btr}-y^{\mathrm{raw}}_{btr}\bigr),\qquad
- \widehat\Delta=\frac{1}{6}\sum_b d_b.
-\label{eq:effect}
-\end{equation}
-Exact inference over 64 sign assignments assesses the prespecified $+10\pp$ practical target (Table~\ref{tab:transfer}). Under frozen assertion review, organized feedback changes transfer success by $-9.72\pp$ ($p=0.25$, 95\% CI $[-33.33,8.33]\pp$). The upper endpoint is below the target. Complete business review gives $-1.39\pp$ ($p=1.0$, CI $[-25.00,8.33]\pp$; alternative quotation authority $0.00\pp$, CI $[-25.00,16.66]\pp$; unknown-outcome bounds $[-6.94,4.17]\pp$). The business contrast is $+2.78\pp$ across the three sources that entered editing and $-5.56\pp$ across the three blocks that deployed the same ancestor under both conditions (Figure~\ref{fig:contrast}). Across 60 groups with identical inputs (360 runs), $328/1{,}548$ within-group pairs (21.19\%) differ in frozen labels. The simple feedback contrast under structured guidance and its interaction with representation both have Holm-adjusted $p=1.0$. The prespecified comparison includes all six sources, so it measures the workflow from eligibility through transfer.
-
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Full-workflow transfer and retry outcomes on 24 tasks (72 runs per condition). All percentages use the full denominator of 72, retaining unknown outcomes and unchanged ancestor deployments.}
 \label{tab:transfer}
@@ -319,6 +338,25 @@ Retry with prior trace & --- & 6 & 72 (100.0) & 72 (100.0) & 49 (68.1) & 4\\
 \end{tabular*}
 \end{table*}
 
+Validation locality follows information flow through the consumers of each changed unit~\cite{ekstazi}. For changed units $\Delta$ and per-unit execution consumers $\mathcal I(u)$, the required validation set is
+\begin{equation}
+\mathcal V(\Delta)=\bigcup_{u\in\Delta}\mathcal I(u).
+\label{eq:union}
+\end{equation}
+A global prompt collapses this dependency rule to full validation, because any edited unit visible to every task places every task in $\mathcal V(\Delta)$, and the audited plans achieved zero reuse. A unit can narrow the audit only if it is absent from prompts, tool listings, and loaded plugins outside its activation scope; after an activation-rule change, validation must cover where either version can load, including consumers that lose access. Switching a unit off can still change its old consumers. Table~\ref{tab:timing} separates local access from the timing of information: local loading preserves performance when guidance arrives early enough, but the source repairs still exposed global content and their audited scope remained the full pool (Appendix~\ref{sec:history-controls}).
+
+Smoother execution can leave obligations unmet. On the same 18 tasks, failed tool calls fall 82.8\%, from 651 to 112, while strict success stays at $20/36$ (Table~\ref{tab:efficiency}). Across the historical runs, 196 failed executions take at least one action without a failed tool call, because an accepted API request can write the wrong record and an omitted write generates no failed call at all. The requirement-level annotations identify both missing required actions and actions that should never have been taken (Appendix~\ref{sec:history-controls}).
+
+\subsection{Transfer and retries under stable authority}
+
+\noindent\usebox{\authoritytable}\par\medskip
+
+Shared operations leave authority to be established separately. Of the 12 transfer tasks from editable sources, nine change authority, routing, identity, or the governing entity; only three preserve a directly relevant source principle. The Sales edit discounts account notes for announcements, while the DocuSign runbook authorizes those notes for credit holds and billing. The identity case is sharper still: a frozen alias table equates distinct emails that the inherited rule keeps separate, so a rule can be implemented exactly as written and fail because its authority no longer holds. What transfers is the procedure for locating an authorizing source and resolving the current entity. Table~\ref{tab:authority} gives both examples; Table~\ref{tab:transfer-map} lists all 24 targets.
+
+\paragraph{Transfer under the deployed workflow.} Admission changes what the transfer contrast measures. Organized feedback misses the $+10\pp$ target with a $-1.39\pp$ change in confirmed success overall, while the three triggered blocks gain $+2.78\pp$ and the three blocks with unchanged ancestors and identical inputs yield $-5.56\pp$, more than offsetting that gain (Figure~\ref{fig:contrast}; Table~\ref{tab:transfer}). Across identical inputs, $328/1{,}548$ pairs (21.19\%) disagree on frozen success, so finite-sample differences in those unchanged blocks need no edit to explain them. The triggered contrast describes the sources on which editing actually occurs, within a deployed-workflow comparison that also includes sources on which admission prevented any edit. The block test applies sign flips to paired source-block differences, keeping all 72 executions within their blocks; Appendix~\ref{app:blocks} retains all six blocks in the prespecified comparison, and Appendix~\ref{sec:app-business} reports the authority and unknown-outcome sensitivities.
+
+Structured guidance also changes which candidates exist: three of the 12 triggered slots terminate without a legal edit, all under structured guidance, and those slots deploy the ancestor. The structured contrast therefore tests the whole procedure, including format failures (Appendices~B and~\ref{app:blocks}).
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig3_contrast_blocks.pdf}
@@ -326,37 +364,44 @@ Retry with prior trace & --- & 6 & 72 (100.0) & 72 (100.0) & 49 (68.1) & 4\\
 \label{fig:contrast}
 \end{figure}
 
-\subsection{Direct task evidence improves same-task execution}
+\paragraph{Same-task retry.} Only the trace-assisted retry sees the first execution's actions and returns. Confirmed business success rises from $41/72$ to $49/72$, while execution spend rises from CNY~13.88 to 14.50 and cost per success falls from 0.34 to 0.30. Five of the eight net additions (62.5\%) follow a frozen first pass ($37$ versus $32$ of 55), a gain invisible to failure-only admission. The retry transfers the first run's tool returns and observed state changes into the fresh execution, while the task's governing instructions continue to define authorization (Appendix~\ref{sec:app-cost}).
 
-A retry with the preceding trajectory receives the ancestor's actions, tool returns, and assertion feedback before starting from a fresh world. The fresh retry comparison pairs the three ancestor runs cyclically, so both conditions use the same 72 first attempts. The trace raises frozen success from $55/72$ to $72/72$ and confirmed business success from $41/72$ to $49/72$. Total spend for the two attempts rises from CNY~13.881212 to CNY~14.497128, missing the prespecified lower-cost rule. Cost per confirmed success falls from CNY~0.338566 to CNY~0.295860.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{fig4_transfer_vs_carry.pdf}
-\caption{Transfer and same-task retries. (a) Confirmed business success over 72 scheduled runs per condition. The transfer rows show raw then organized feedback under free text; the final row uses the prior trace. (b) Two-attempt spend in CNY, including first attempts. A retry with the prior trace yields eight additional confirmed business successes for CNY~0.615916 and lowers cost per confirmed success.}
-\label{fig:transfer}
-\end{figure*}
-
-\section{Related work and implications}
+\section{Related work}
 \label{sec:related}
 
-\paragraph{Persistent memory and executable skills.} Reflexion~\cite{reflexion}, ACE~\cite{ace}, and Voyager~\cite{voyager} store experience as reflections, playbooks, or executable skills. EASE~\cite{xiong2026ease} updates skills according to executor behavior, and FlowEvo~\cite{ren2026flowevo} compiles successful traces into callable skills, then uses routing and observed utility to limit negative transfer. Our results identify an upstream dependency for such systems: the evaluator determines which experience reaches the editor and which interpretation an editor can reuse. A missing deferral can survive because the source passes. A failed assertion can guide edits toward a literal prefix across model families, as in Sales. BASM~\cite{lin2026basm} makes applicability and failure boundaries explicit, while SkillScriptBench~\cite{liu2026skillscriptbench} evaluates the evolution of executable skills. In our comparison, enforcing a structured representation accounts for all three terminating format failures; choosing the right authority still depends on task evidence.
+\paragraph{Persistent memory and executable skills.} Reflexion stores verbal feedback, ACE evolves a playbook, and Voyager retains executable skills~\cite{reflexion,ace,voyager}; FlowEvo co-evolves workflows and skills, EASE curates skills according to behavior, and BASM records when a skill should not be imitated~\cite{ren2026flowevo,xiong2026ease,lin2026basm}. SkillScriptBench extends this line to bundles that can include code, beyond the evaluation of Markdown edits alone~\cite{liu2026skillscriptbench}. These works expand what agents can carry forward or when they retrieve it. Our pipeline asks a prior question: what makes an authorized behavior reach a successor at all? Two candidates with the same recorded improvement can differ because one never executes, or because its executable skill receives the wrong host context, even when the memory or skill representation is unchanged. Library-level metrics can rise when an edit installs an artifact, and retrieval-level metrics can rise when later runs invoke it, yet neither measures the artifact's effect on the required action. Verbal guidance has the same gap: a later task may encounter the text without having an applicable obligation. Observing those opportunities separately lets us ask whether a version retains a behavior or merely contains a larger library.
 
-\paragraph{Retention and transfer.} Agent Plasticity~\cite{singh2026agentplasticity} and EvoPathBench~\cite{lin2026beyondendpoint} measure acquisition and retention across successive revisions. AgentCL~\cite{shu2026agentcl} varies task dependence and probes memory to study plasticity and interference. Our transfer tasks show why two workflows that use the same tools can call for opposite decisions: the authorizing document and the rule for identifying records can change with the task. TRACE~\cite{xiong2026trace} uses temporal and authorization checks at retrieval. The reversals in Table~\ref{tab:authority} give concrete reasons for checking those conditions again when applying an inherited rule to a new entity or instruction.
+\paragraph{Reward misalignment and verifier auditing.} Skalse et al. formalize reward gaming in terms of how expected proxy and true rewards order policies~\cite{skalse2022reward}. Xin separates verifier execution errors from wrong returned verdicts in verifiable-reward tasks~\cite{xin2026verifier}. GAUGE and PROCTOR question judge reliability and study what can be independently verified~\cite{bodhwani2026gauge,wahi2026proctor}; BSG-VA checks whether a repair's passing validation evidence exercises the bug~\cite{xu2026bsgva}. Here the original score is deterministic on the recorded state and can identify the right entity while penalizing the right write. A minimal repair identifies the assertion causing that penalty, and the controls show where the penalty enters the update. RubricForge reduces credit for unsuccessful trajectories~\cite{quinn2026rubricforge}; in an evolution loop, a false pass can also close editing and protect the omission. The minimal repair locates the assertion defect, while the forced-admission comparison directly tests whether a language-model editor responds to corrected feedback.
 
-\paragraph{Evaluation and release.} GAUGE~\cite{bodhwani2026gauge} measures errors by language model judges, and PROCTOR~\cite{wahi2026proctor} traces how corrupted labels drive optimizers to delete valid rules. PROCTOR proposes deterministic verification layers. In our experiments the assertions are already deterministic; their predicates need to match the authorized obligation. BSG-VA~\cite{xu2026bsgva} finds that many passing software repair tests fail to distinguish buggy and repaired states. Here a pass also governs access to candidate generation, so an omitted check can carry the same defect into later versions. SAGE~\cite{wang2026sage} uses paired comparisons to guard promotion against regressions. Its location in the learning loop matters: the candidate must first reach editing, and a strict improvement rule needs a panel with room for scores to improve. For validation reuse, dynamic regression test selection~\cite{ekstazi} suggests tracing actual consumers of each change; globally exposed text makes the entire panel dependent on the edit.
+\paragraph{Acceptance gates and self-improvement loops.} SEAL separates self-authored checks from an external audit~\cite{guo2026seal}; our scorer is external already, and an authentic test can still protect the wrong invariant. Hu and Tang study the selection noise and lock-in created by reusing small evaluation sets, while Zeng et al. place the bottleneck at the resolution needed to identify improvements~\cite{hu2026winner,zeng2026resolution}. Theorem~\ref{thm:trap} isolates another regime: more independent verification can improve estimation of the pass probability while shifting survivors away from reliable repairs. Masked Erosion shows how overlapping safeguards conceal losses~\cite{so2026erosion}; GRASP pairs a balanced panel with a measured loss budget, and SAGE pairs tests with a penalty and an option to abstain~\cite{moll2026grasp,wang2026sage}. Reusing executions under a different scorer separates a loss the gate never observes from a repair it actively rejects, while adding headroom leaves both scoring problems in place. SEA issues anytime-valid deployment certificates~\cite{sengupta2026sea}. Both SEA and GRASP depend on what the verifier rewards, so before gating, a minimal repair tests its direction and an admission audit checks which sources can trigger edits. Both checks can use a frozen trajectory before the editor proposes a change or the panel spends another trial.
 
-\paragraph{Evidence at execution.} VeriHarness~\cite{zhang2026veriharness} checks claims against the environment, and Execution Consistency~\cite{yu2026executionconsistency} follows memory through action execution. SilentProbe~\cite{li2026silentprobe} and tool instrumentation such as Monid~\cite{monid2026} make tool behavior observable. Our HR nested write, Sales closure flags, and inactive guard show why the unit of evidence matters: an action container, a submitted update, and a component invocation describe different stages of execution. Checking the relevant record or final value determines whether an obligation was met.
+\paragraph{Retention, authority, and execution verification.} Agent Plasticity measures improvement with experience, EvoPathBench follows intermediate changes, and AgentCL evaluates learning and retention over task sequences~\cite{singh2026agentplasticity,lin2026beyondendpoint,shu2026agentcl}, while execution-consistency studies and TRACE examine when corrected or inherited memory remains fit for use~\cite{yu2026executionconsistency,xiong2026trace}. Here authority can change even when operations and their order stay the same. VeriHarness studies checks for long-horizon agent work, and SilentProbe and Monid address silent API failures encountered by agents~\cite{zhang2026veriharness,li2026silentprobe,monid2026}; SilentGuard checks invariants on API results~\cite{dip2026silentguard}, which in our setting would mean reading back the Finance void reason, Sales flags, and Xero balances. We use the dependency principle of dynamic regression test selection~\cite{ekstazi} to decide where to look for effects, and business evidence to decide whether those effects are authorized.
 
-\section{Conclusion}
+\section{Discussion and conclusion}
 \label{sec:conclusion}
 
-In \Gnosis{}, a passing score initially blocks HR editing, and opening the gate with the original feedback still yields no deferrals. Corrected feedback produces deferral evidence in all 30 retests across two models, yet the original protected-task rule rejects all ten corrected edits. Scoring that rule against the business obligation removes the conflict for the nine fully confirmed slots and leaves the slot with a nested write unresolved; treating true omissions as failures resolves the comparison for all ten. Sales provides a complementary result: both families learn the evaluator's requested prefix, and the business verdict on that prefix changes with the governing authority. Once the fixed release panel reaches $12/12$, the strict improvement rule stops promotion despite 49 failures on unseen tasks. These findings assign a separate design requirement to each decision: admit omitted obligations to editing, ground feedback in task authority, and give release criteria room to recognize a repair.
+A single score can keep a defect out of editing, turn the omission into guidance, and reject the resulting repair at release, while the same gate can reject a required repair and accept an unscored loss.
 
-\paragraph{Author contributions.} Zonghe Wu led the study, ran the model experiments, and wrote the manuscript. Hanqi Liu independently derived the obligations and adjudicated the new runs. Shuyuan Luo developed the feedback corrections and analyzed the mechanisms. Yutian You acquired funding.
+\textbf{1. Audit admission.} Inspect a sample of passing sources for unmet obligations and let that evidence open editing. Raising the threshold for failed runs cannot recover a source that is already a false pass.
 
-\input{gnosis.bbl}
-\clearpage
+\textbf{2. Isolate the feedback defect.} Use paired terminal states to identify the assertion to change, then give the editor the authorized action and record. Replay the repaired state against protection before spending more runs on fresh candidates.
+
+\textbf{3. Check direction before increasing depth.} Verify that each hard obligation has an aligned test and that the protected panel can still reward gains. Deeper retests estimate the reliability of the aligned behavior, while a zero budget on scored loss cannot substitute for business preservation.
+
+\textbf{4. Condition reuse on its authorization.} Check entity identity and governing instructions before importing a rule. For the same task, carry actions and their observed effects into a fresh execution, including after apparent passes, and measure what the successor actually accomplishes.
+
+HR and Gorgias expose different conflict structures. HR localizes the defect to one exclusion assertion, so a predicate repair suffices. Gorgias binds assertion 21 and four coupled row exclusions to a single logging policy, so changing only the target check opens no repaired slot even though the underlying repairs pass complete business review; an auditor must distinguish an isolated predicate conflict from a coupled check cluster before patching the suite.
+
+\paragraph{Scope and limitations.} The experiments use one enterprise benchmark with its service permissions and two model families, so the interventions establish where specific conflicts act rather than how often they occur elsewhere. Unknown terminal outcomes remain in the denominators, with shared ancestor outcomes varied jointly in the sensitivity bounds. The selection theorem applies to fresh independent retests on a fixed proposal pool; a deployment that adapts its proposals between retests changes that pool. The direct next test is to replay the same candidates at several verification depths and estimate reliability on separate business-scored runs. A deployment test would sample passing sources for omitted obligations before deciding whether to edit and compare its false-pass rate with an assertion-only audit. Protection and admission were varied separately, which lets the experiment attribute the observed effects to each control point.
+
+\paragraph{Author contributions.} Zonghe Wu led the study, ran experiments, and wrote the paper. Hanqi Liu derived obligations and independently adjudicated 141 blinded runs. Shuyuan Luo corrected feedback and analyzed mechanisms. Yutian You acquired funding.
+
+\onecolumn
+\begin{multicols}{2}
+\raggedright
+\bibliography{references}
+\end{multicols}
+\twocolumn
 \appendix
 \raggedbottom
 \input{appendix}

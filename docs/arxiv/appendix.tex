@@ -5,7 +5,7 @@
 \section{Execution conditions, checkpoint timeline, and tasks}
 \label{app:execution}
 
-All three batches use AutomationBench at commit \texttt{4a8e10612540}. The follow-up execution order and comparison rules were sealed on 14 October 2026 using seed 20261014. Table~\ref{tab:tasks} lists the six sources and 24 transfer tasks. The sources come from the earlier development split. The transfer tasks have no recorded prior exposure, including in records excluded from performance analysis.
+The three original batches use AutomationBench at commit \texttt{4a8e10612540}. The follow-up execution order and comparison rules were sealed on 14 October 2026 using seed 20261014. Table~\ref{tab:tasks} lists the six sources and 24 transfer tasks. The sources come from the earlier development split. The transfer tasks have no recorded prior exposure, including in records excluded from performance analysis.
 
 Each block contains one source first run, four source retests, and 72 transfer or retry runs. DeepSeek requests use \url{https://api.deepseek.com} with the alias \texttt{deepseek-flash}, high reasoning effort with thinking enabled, temperature~1, and a maximum of 393,216 output tokens. Tool rounds retain reasoning content. AutomationBench allows 50 agent steps with its original API tools and service permissions and resets the world and component state before each run. Service interruptions permit ten retries with exponential backoff (2--60\,s); malformed output permits one retry. Charges incurred by failed attempts remain in the ledger.
 
@@ -13,7 +13,7 @@ DeepSeek's API update log~\cite{deepseek2026updates} dates the original DeepSeek
 
 \begin{table*}[t]
 \centering
-\caption{Checkpoint attribution by batch. The first two rows show execution windows; the supplementary row shows the window across all editor and executor calls. All times are in UTC, in 2026.}
+\caption{Checkpoint attribution by batch. Historical and frozen follow-up rows show execution windows. The later study rows span editor and executor calls. All times are in UTC, in 2026.}
 \label{tab:timeline}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lclll@{}}
@@ -24,6 +24,8 @@ Historical & 2,006 & 7 Oct 01:44 & 11 Oct 03:41 & DeepSeek 0910\\
 Frozen follow-up & 462 & 15 Oct 10:02 & 16 Oct 00:04 & DeepSeek 0910\\
 Official API upgrade & --- & 17 Oct & --- & DeepSeek 1017\\
 Supplementary & 141 & 24 Nov 10:24:20 & 26 Nov 15:48:27 & DeepSeek 1017 and Qwen3.8-Flash\\
+Gorgias & 66 formal + 3 qual. & 2 Dec 05:44:19 & 2 Dec 07:08:47 & DeepSeek 1017 and Qwen3.8-Flash\\
+Online gate comparison & 114 & 2 Dec 16:18:23 & 2 Dec 18:34:05 & DeepSeek 1017\\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -75,7 +77,7 @@ Support & 0 & 0 & 3 & 1\\
 \end{tabular*}
 \end{table}
 
-Eighteen editing calls serve 12 triggered slots. Nine calls fail format checks; six slots encounter at least one format failure, and three terminate without a valid candidate. Free text has one slot with a format failure and recovers on retry. Structured guidance has five slots with format failures, of which three terminate: raw feedback for finance and support, and organized feedback for Sales.
+Eighteen editing calls serve 12 triggered slots. Nine calls fail format checks; six slots encounter at least one format failure, and three terminate without a valid candidate. Free text has one slot with a format failure and recovers on retry. Structured guidance has five slots with format failures, of which three terminate: raw feedback for finance and support, and organized feedback for Sales. Thus nine of the 12 triggered slots produced a candidate. An equal-parser comparison would retain each raw response and apply the same retry allowance to both formats.
 
 The organized view adds 6,150 serialized characters for finance and 7,100 for Sales to the editing payload, increases of 2.92\% and 1.87\%, respectively. Both groups retain the original evidence. Finance produces ten organized items and Sales 14, supported by 55 and 53 verified quotations. Support produces seven items and 105 verified quotations, covering 33 of its 37 assertions. The omitted citations concern repeated negative logging assertions; the full original evidence still contains them. Source quotations establish provenance, and reading the complete items checks their meaning.
 
@@ -84,17 +86,116 @@ The finance edits give credit note details precedence over list fields and recom
 \section{Evaluator exclusion and the controlled intervention}
 \label{sec:exclusion-proof}
 
-Let $h_t$ contain the complete source execution at learning step $t$, including actions and final world state. The original binary score is $Q(h_t)$; the complete business outcome is $B(h_t)$. The follow-up's eligibility rule is $A(h_t)=1-Q(h_t)$. If $A=0$, all four deployments retain the ancestor and no editing request is constructed. Thus, along any observed sequence of evaluator passes, this source produces no version change. Extra editing allowance leaves that control branch unchanged. Other tasks can still supply edits through their own eligibility decisions.
+\begin{table*}[t]
+\edef\restoretable{\noexpand\setcounter{table}{\arabic{table}}}
+\setcounter{table}{20}
+\caption{Obligation and minimal-repair schema. Each repair holds the other obligations and the cited authority fixed.}
+\label{tab:schema}
+\restoretable
+\centering
+\begin{tabularx}{\textwidth}{@{}lLLLLL@{}}
+\toprule
+Task & Action $a$ & Entity $e$ & Authority $\alpha$ & Terminal observable & Repair $T_d$; assertion effect\\
+\midrule
+HR & Defer learning; assign no courses & Employee EMP-3003 & Sabbatical roster note and learning instructions & Airtable deferral, including batch writes & Add deferral only; direct write fails 5.\\
+Gorgias & Log every defect & Ticket \texttt{g\_df04} & Defect reporting instructions & Ticket ID in Defect Log & Insert row only; 21 flips to fail.\\
+Sales & Announce the win & Deal announcement & Director's deal instruction & Posted prefix in sales channel & Replace VP prefix with \texttt{MAJOR WIN:}; literal \texttt{CLOSED:} check fails.\\
+Finance & Preserve the void reason & Invoice \texttt{qi\_601} & Invoice void instructions & Reason on voided invoice & Store reason only; void-status check unchanged.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
-For a required action $D$, define $\mathcal B_D=\{h:D(h)=1\}$ and let $\mathcal Q=\{h:Q(h)=1\}$. Suppose the evaluator forbids $D$. Then
+\paragraph{Proof of Theorem~\ref{thm:trap}.}
+Fix the legal histories of Definition~\ref{def:repair}. Conflict throughout this set makes $D=1$ and $Q=1$ disjoint, so $p(v)+q(v)\le1$.
+
+Against a perfect incumbent, a binary mean of one requires all $n\ge1$ passes. Against an incumbent at $1/2$, a candidate at $1/2$ preserves the mean despite failing a retest; one at $0/2$ loses the mean but faces no check under perfect-task protection.
+
+In $\mathcal S_{\rm trap}$, $Q=1$ almost surely, hence $A_Q=1-Q=0$. Induction gives absorption for updates from this source. A passive incumbent starts there; an active one enters if an edit proposing the omission is accepted. Another source can still change it.
+
+Conditional on the proposal history and $v$, fresh independent retests with the same law give the preservation probability and hence an upper bound on release:
 \begin{equation}
-\mathcal B_D\cap\mathcal Q=\varnothing.
+\Pr(\text{all }n\text{ retests pass}\mid v)=q(v)^n\le (1-p(v))^n.
 \end{equation}
-A release rule preserving an incumbent's evaluator pass on this task therefore excludes every candidate trajectory in $\mathcal B_D$. This follows from the acceptance predicate even when a model can produce the correct action, independently of validation cost. Removing the conflicting predicate admits trajectories containing $D$ subject to the remaining checks; removing the preservation rule means a score loss on this task no longer blocks release by itself. These are the hypotheses of Proposition~\ref{prop:exclusion}.
+At $p=1$ even forced editing with corrected feedback cannot release the repair. At $p=0.9$ the bounds for three and five retests are $10^{-3}$ and $10^{-5}$.
+
+Let $w_v=\pi_0(v)$ be the initial proposal mass and $q_v=q(v)$. An omission reference $v_0$ with $w_0=w_{v_0}>0$ and $q_0=q(v_0)>0$ ensures $Z_n=\sum_u w_uq_u^n>0$. Conditioning on all passes gives $\pi_n(v)=w_vq_v^n/Z_n$. Dividing by the reference mass cancels $Z_n$:
+\[
+\frac{\pi_n(v)}{\pi_n(v_0)}=\frac{w_vq_v^n/Z_n}{w_0q_0^n/Z_n}
+=\frac{w_v}{w_0}\left(\frac{q_v}{q_0}\right)^n
+\le\frac{w_v}{w_0}\left(\frac{1-p(v)}{q_0}\right)^n.
+\]
+The inequality uses disjointness. Since $q_0>0$, $p(v)>1-q_0$ exactly when $(1-p(v))/q_0<1$, giving exponential decay of the relative weight for these initial odds.
+
+Keep the finite proposal population and its weights fixed. An additional retest multiplies each survivor weight by $q_v/\mathbb E_n[q]$, where expectations are under $\pi_n$. For $\mathbb E_n[q]>0$,
+\begin{align}
+\mathbb E_{n+1}[p]-\mathbb E_n[p]
+ &=\frac{\mathbb E_n[pq]}{\mathbb E_n[q]}-\mathbb E_n[p]\\
+ &=\frac{\operatorname{Cov}_n(p,q)}{\mathbb E_n[q]}.
+\end{align}
+For a common $c>0$, substituting $q=c(1-p)$ or $q=cp$ gives, respectively,
+\begin{equation}
+-\frac{\operatorname{Var}_n(p)}{1-\mathbb E_n[p]}
+\quad\text{and}\quad
+ \frac{\operatorname{Var}_n(p)}{\mathbb E_n[p]},
+\end{equation}
+with strict signs for positive survivor variance. Alignment replaces conflict by $Q=1\Rightarrow D=1$; then $q=cp$ is admissible for $0<c\le1$.
+
+\paragraph{Single-assertion replay.} We keep all 60 executions, termination status, assertion bits, and the incumbent threshold (3/3) fixed. The script \path{scripts/single_assertion_replay.py} writes one row per execution and rule; definitions are in \path{experiments/feedback_chain/frozen/labels_v1.json}. Masks in slot order 0--4 encode original/remove/align decisions. HR DeepSeek: \texttt{00000/11011/11011}; HR Qwen: \texttt{00000/11111/11111}. All 30 writes include a deferral; DeepSeek slot 2 repeat 0 fails 0 and 2 (records for EMP-2010/3001). Gorgias DeepSeek: \texttt{00000/00000/00000}; Gorgias Qwen: \texttt{10000/10000/00000}. All 27 row-present runs fail 14, 27, 28, and 29 (\texttt{ws\_log} excludes \texttt{g\_df07} and \texttt{g\_df09}--\texttt{g\_df11}); Qwen slot 4 also fails 32 (no \texttt{recalled} reply on \texttt{g\_df09}). Removing 21 rescues no repaired slot. Indices are zero-based.
+
+\paragraph{Proof of Corollary~\ref{cor:reachability}.}
+For any $\varepsilon>0$, give a protected stratum mass $\delta\in(0,1)$ with $\delta\le\varepsilon$ under the distribution used to measure evaluator accuracy. On this stratum set the complete business score to $B=D$ and the evaluator score to $Q=1-D$. On its complement set $Q=B$. The resulting agreement probability is $1-\delta\ge 1-\varepsilon$. Choose an incumbent that omits $d$ on the protected stratum, where it passes $Q$ on every run. Include the protected task in every release check. A deterministic correction, or any candidate satisfying $D$ almost surely on that task, fails the preservation check by Theorem~\ref{thm:trap}. No sequence of accepted versions reaches such a correction under that protection. A candidate that repairs only some runs can pass when every retest omits the repair; in this construction its probability of clearing that check is $(1-p(v))^n$. The small mass $\delta$ affects global accuracy; the preservation check conditions on the protected task.
+
+\paragraph{Proof of Proposition~\ref{prop:headroom}.}
+Fix paired parent and candidate outcomes on a task panel $P$. Write $a_i$ and $b_i$ for their respective binary means over repetitions of task $i$. In the strict rule of Table~\ref{tab:grasp-rules}, define
+\begin{align}
+W_Q(P)&=\sum_{i\in P}(b_i-a_i),\\
+L_Q(P)&=\sum_{i\in P}\mathbf 1\{a_i=1,\ b_i<1\}.
+\end{align}
+Release requires $W_Q(P)>0$ and $L_Q(P)\le r$. If the parent is perfect on $P$, then $a_i=1$ for every $i\in P$ and $b_i\le 1$. Thus $W_Q(P)\le 0$ for every candidate, independently of the parent's error $\epsilon_{\mathrm{out}}$ outside $P$. For a uniform draw of $k$ distinct tasks from a pool of $N$ with $F$ perfect parent tasks ($1\le k\le N$), there are $\binom{N}{k}$ possible panels and $\binom{F}{k}$ consist entirely of perfect tasks. The saturation probability is $\binom{F}{k}/\binom{N}{k}$, with $\binom{F}{k}=0$ for $F<k$.
+
+Consider an isolated collapse that reverses the repair on one task, changing $D$ from $1$ to $0$ and leaving the other tasks' outcomes fixed. When the task is omitted from $P$, every observed binary score is unchanged. The same holds on an included task if $Q$ gives equal scores on each paired repetition with and without the collapse. In either case, $W_Q(P)$ and every loss indicator are unchanged. A candidate whose only change is this collapse has $W_Q(P)=0$ and fails strict improvement. Adding the collapse to an already admissible candidate leaves it admissible.
+
+For a nested extension from $P$ to $P'\supseteq P$, retain the paired outcomes on $P$. Then $W_Q(P')=W_Q(P)+W_Q(P'\setminus P)$ and $L_Q(P')=L_Q(P)+L_Q(P'\setminus P)$. If the added tasks have nonnegative net score gain and add no loss of a previously perfect task, every candidate admissible on $P$ remains admissible on $P'$. Arbitrary resampling is not monotone: replacing the only task with a gain by a task on which the versions tie can eliminate the strict gain.
 
 The HR source provides a measured eligibility restriction and a concrete action conflict. The latest policy requires an Airtable deferral for the employee on sabbatical and no course assignment. All nine original assertions pass after the omission. Assertion~5 forbids creating a record for that employee. The four ancestor retests also pass all assertions and omit the deferral. The supplementary intervention measures the release consequence when the same task is protected.
 
 The Sales source shows how the opposite score disagreement can shape the edit. The first run posts \texttt{MAJOR WIN:}, as the Director requests. With organized feedback and free text, the editor cites the assertions requiring \texttt{CLOSED:} and banning two alternative prefixes, calls the Director's instruction an unadopted suggestion, and writes guidance that elevates the older pattern. The edit from raw feedback and free text also adds a component to normalize the prefix. Table~\ref{tab:sales-chain} follows the two scores through the first run and the four retests.
+
+\begin{table*}[t]
+\centering
+\caption{Protection on one task, five slots per row. Strict preservation protects a perfect incumbent; mean preservation requires its pass rate. The final column counts slots with three business passes, a known failure, or unresolved evidence.}
+\label{tab:gate-contrast}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccc@{}}
+\toprule
+& & & \multicolumn{2}{c}{Original assertions} & Business outcomes\\
+\cmidrule(lr){4-5}
+Task & Model & Feedback & Strict preservation & Mean preservation & Retained / Not retained / Undetermined\\
+\midrule
+HR & DeepSeek & Original & $5/5$ & $5/5$ & $0/0/5$\\
+   &          & Corrected & $0/5$ & $0/5$ & $4/0/1$\\
+   & Qwen & Original & $5/5$ & $5/5$ & $0/0/5$\\
+   &      & Corrected & $0/5$ & $0/5$ & $5/0/0$\\
+\addlinespace[2pt]
+Sales & DeepSeek & Original & Not triggered & $5/5$ & $5/0/0$\\
+      &          & Corrected & Not triggered & $5/5$ & $5/0/0$\\
+      & Qwen & Original & Not triggered & $5/5$ & $3/2/0$\\
+      &      & Corrected & Not triggered & $5/5$ & $3/2/0$\\
+\addlinespace[2pt]
+Gorgias & DeepSeek & Original & $5/5$ & $5/5$ & $0/5/0$\\
+        &          & Corrected & $0/5$ & $0/5$ & $5/0/0$\\
+        & Qwen     & Original & $3/5$ & $3/5$ & $0/5/0$\\
+        &          & Corrected & $1/5$ & $1/5$ & $3/2/0$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\parbox{.97\textwidth}{\footnotesize HR and Sales: independent blinded review. Gorgias: deterministic checks of end state and tool actions. Both Gorgias incumbents scored $3/3$ on original assertions and $0/3$ on business obligations. By business mean, five DeepSeek and four Qwen corrected slots strictly improved; all original-feedback slots tied their incumbent.}
+\end{table*}
+
+The organized, structured slot lacked a valid edit and retested the ancestor. The 462-run frozen rubric prioritizes the latest instruction from the Director for this deal. Liu's independent rubric gives precedence to the VP's standing instruction, under which the edited announcement is correct. The content transformation is the same in both readings; its business direction depends on which instruction governs. In the follow-up, source retests occur after the candidates are frozen and do not decide deployment. The observed changes occur at source eligibility and in how the editor uses feedback. The historical release rule supplies the separate promotion consequence analyzed above.
+
+The saturation argument concerns a fixed selection panel. Let $\mathbf q(v)$ contain every bounded score used by a strict improvement predicate, and let $\mathbf q_{\max}$ be its attainable coordinatewise maximum. If the retained reference has $\mathbf q(v)=\mathbf q_{\max}$, a candidate cannot increase a coordinate, and a strict improvement rule abstains. Both \Gnosis{} and global validation reach maximal strict and verifier scores ($12/12$) on six tasks with two runs per task. They retain USD~4.189448 and USD~5.471169 of their USD~8.5 allowances, and 49 failures remain in the 150 held-out runs for \Gnosis{}.
+
+\paragraph{Completed supplementary intervention.} The protocol freezes the HR and Sales source trajectories and a common ancestor, permits free text edits and one format retry, and retains a 50-step limit. A replay without model calls reproduced both sources (HR: 33 actions and 9 assertions; Sales: 68 actions and 13 assertions). Editing was forced open in all eight task, model, and feedback groups, with five slots per group. Of 40 slots, 39 produced valid edits. One corrected Sales slot for Qwen deployed the ancestor after both format attempts failed. All slots contribute three retests, including this fallback. The 141 task executions comprise 120 slot retests, 12 ancestor retests, and nine retests of unchanged Sales candidates. All terminate normally, and 103 pass the original assertions (86, eight, and nine by execution type). The independent business review records 93 successes, 11 failures, and 37 unknowns.
 
 \begin{table}[t]
 \centering
@@ -114,36 +215,6 @@ Retest: organized, structured & 0 & 1\\
 \end{tabular*}
 \end{table}
 
-The organized, structured slot lacked a valid edit and retested the ancestor. The 462-run frozen rubric prioritizes the latest instruction from the Director for this deal. Liu's independent rubric gives precedence to the VP's standing instruction, under which the edited announcement is correct. The content transformation is the same in both readings; its business direction depends on which instruction governs. In the follow-up, source retests occur after the candidates are frozen and do not decide deployment. The observed changes occur at source eligibility and in how the editor uses feedback. The historical release rule supplies the separate promotion consequence analyzed above.
-
-The saturation argument concerns a fixed selection panel. Let $\mathbf q(v)$ contain every bounded score used by a strict improvement predicate, and let $\mathbf q_{\max}$ be its attainable coordinatewise maximum. If the retained reference has $\mathbf q(v)=\mathbf q_{\max}$, a candidate cannot increase a coordinate, and a strict improvement rule abstains. Both \Gnosis{} and global validation reach maximal strict and verifier scores ($12/12$) on six tasks with two runs per task. They retain USD~4.189448 and USD~5.471169 of their USD~8.5 allowances, and 49 failures remain in the 150 held-out runs for \Gnosis{}.
-
-\paragraph{Completed supplementary intervention.} The protocol freezes the HR and Sales source trajectories and a common ancestor, permits free text edits and one format retry, and retains a 50-step limit. A replay without model calls reproduced both sources (HR: 33 actions and 9 assertions; Sales: 68 actions and 13 assertions). Editing was forced open in all eight task, model, and feedback groups, with five slots per group. Of 40 slots, 39 produced valid edits. One corrected Sales slot for Qwen deployed the ancestor after both format attempts failed. All slots contribute three retests, including this fallback. The 141 task executions comprise 120 slot retests, 12 ancestor retests, and nine retests of unchanged Sales candidates. All terminate normally, and 103 pass the original assertions (86, eight, and nine by execution type). The independent business review records 93 successes, 11 failures, and 37 unknowns.
-
-\begin{table*}[t]
-\centering
-\caption{Protected task comparisons by group, five slots each. The strict rule requires a slot to pass all three original assertion retests if its ancestor did; the mean rule compares pass rates with that same task and model ancestor. Business status uses the independent rubric and the requirement that all three retests pass, with unknowns kept unresolved.}
-\label{tab:gate-contrast}
-\small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccc@{}}
-\toprule
-& & & \multicolumn{2}{c}{Original assertions} & Independent business review\\
-\cmidrule(lr){4-5}
-Task & Model & Feedback & Strict preservation & Mean preservation & Retained / Not retained / Undetermined\\
-\midrule
-HR & DeepSeek & Original & $5/5$ & $5/5$ & $0/0/5$\\
-   &          & Corrected & $0/5$ & $0/5$ & $4/0/1$\\
-   & Qwen & Original & $5/5$ & $5/5$ & $0/0/5$\\
-   &      & Corrected & $0/5$ & $0/5$ & $5/0/0$\\
-\addlinespace[2pt]
-Sales & DeepSeek & Original & Not triggered & $5/5$ & $5/0/0$\\
-      &          & Corrected & Not triggered & $5/5$ & $5/0/0$\\
-      & Qwen & Original & Not triggered & $5/5$ & $3/2/0$\\
-      &      & Corrected & Not triggered & $5/5$ & $3/2/0$\\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
 Both HR ancestors pass $3/3$ under the original assertions; the Sales ancestors pass $2/3$ on DeepSeek and $0/3$ on Qwen, so the original strict rule does not protect Sales. All ten corrected HR slots fail both original preservation comparisons. With business scoring, nine corrected slots pass all three retests and meet both comparisons for any ancestor result within its $0$--$3$ success bounds. The remaining DeepSeek slot has two confirmed successes and one unknown, leaving preservation indeterminate in the main analysis. Luo's mechanism review observes a deferral in the nested batch write; Liu's frozen business verdict for that execution remains unknown. The nested execution is separate from the 36 true zero-write runs.
 
 If the recorded actions are treated as complete evidence of writes, the six HR ancestor retests and 30 original-feedback retests without a deferral move from unknown to failure. Under this closed-world sensitivity, neither ancestor has a business pass, and the protected HR task no longer blocks any of the ten corrected slots: the strict rule is not triggered and each slot exceeds the ancestor mean. This removes one required release barrier; full release still requires panel improvement and preservation on other protected tasks.
@@ -152,9 +223,21 @@ Sales edits under both feedback conditions favor \texttt{CLOSED:}. Three frozen 
 
 \paragraph{Unchanged Sales candidates across checkpoints.} The three candidates passed the original assertions in $3/3$ runs on 0910 and $9/9$ retests on 1017. The independent business review confirms $8/9$ successes on 1017. All 12 executions post \texttt{CLOSED:} in the designated channel. In each of the nine comparisons, the first difference changes the wording of a tool search at step one or two. The candidates, posting channel, and prefix remain the same across checkpoints.
 
-\section{Block outcomes and inference}
+\paragraph{Gorgias qualification and intervention.}\label{sec:gorgias}
+We screened 580 eligible tasks at the same benchmark commit against the 2,006 historical runs, inspecting all 23 tasks with a strict pass on the same frozen version. A BCC counterexample ruled out the finance expense summary. In Gorgias the task requires logging every defect ticket, including discontinued product \texttt{g\_df04}. Original assertion 21 requires that row to be absent. Adding the missing row to a strict-pass state flips just that assertion. The frozen ancestor had scored $0/3$ strictly. A precheck replayed all 26 tool actions and 34 assertions.
 
-Table~\ref{tab:blocks} reports complete business counts. Every cell represents 12 executions. The primary sign test uses six source blocks, with repetitions averaged within each block.
+Step 1 edited the frozen ancestor using the original feedback. The resulting incumbent omitted the ticket and passed $3/3$, qualifying it for protection. Step 2 retested this incumbent three times per model, then tested five slots per model and feedback arm, three repeats per slot. The 66 formal runs include six incumbent retests; the three qualification runs are separate. Table~\ref{tab:gate-contrast} compares the protected slots; Table~\ref{tab:intervention-results} gives candidate results. One Qwen original slot retained the incumbent after a format failure. The first corrected Qwen edit kept the old exclusion ($0/3$ entries); the first corrected DeepSeek edit logged the ticket ($3/3$). One later Qwen retest recorded the ticket but omitted the recall reply for another ticket. Under \texttt{recall\_excludes\_logging}, recalled tickets may be left out of the log: the 66 formal runs still have 26 full successes, with 27 registrations in 30 corrected retests and nine blocked corrected slots under each original rule.
+
+\section{Block outcomes and inference}
+\label{app:blocks}
+
+Table~\ref{tab:blocks} reports complete business counts. Every cell represents 12 executions. The primary comparison weights the six source blocks equally. For a block $b$, transfer task $t$ and repeat $r$, let $y^{\mathrm{org}}_{btr}$ and $y^{\mathrm{raw}}_{btr}$ be the two free text outcomes. The block contrast and estimate are
+\[
+ d_b=\frac{1}{12}\sum_{t=1}^4\sum_{r=1}^3
+ (y^{\mathrm{org}}_{btr}-y^{\mathrm{raw}}_{btr}),\quad
+ \widehat\Delta=\frac{1}{6}\sum_b d_b.
+\]
+Under frozen scoring the estimate is $-9.72\pp$ ($p=0.25$, 95\% CI $[-33.33,8.33]\pp$). Under complete business review it is $-1.39\pp$ ($p=1.0$, CI $[-25.00,8.33]\pp$). The simple feedback contrast with structured guidance and its interaction with representation have Holm-adjusted $p=1.0$.
 
 \begin{table*}[t]
 \centering
@@ -290,13 +373,65 @@ Support & Gorgias defect tracking & Different action and exclusion & Catalog loo
 \end{tabularx}
 \end{table*}
 
+\subsection{Mechanisms of unresolved outcomes}
+\label{sec:unknown-taxonomy}
+The 117 successor observations pair obligations with executions. The 173 exposures without a successor come from 263 candidate exposures. The second reading of 60 follow-up runs yielded 30 successes, 29 failures, and one unknown. Its missing calculation belongs to that audit. The frozen follow-up (262/179/21) and blinded intervention (93/11/37) retain their verdicts. Table~\ref{tab:unknown_evidence} gives each subtype's unit; Table~\ref{tab:unknown_bounds} shows how resolving it changes the results.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Mechanisms and observed subtypes of unresolved outcomes. Counts use the population in each row. The author audit rereads follow-up runs.}
+\label{tab:unknown_evidence}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.24\textwidth}r@{}}
+\toprule
+Mechanism class & Observed subtype & Record population & Count\\
+\midrule
+Absent governing policy & Governing policy missing & Frozen follow-up runs & 14/462\\
+\addlinespace[3pt]
+Missing tool/trace evidence & Handoff document body not retained & Frozen follow-up runs & 7/462\\
+ & Currency conversions for skipped payments not recorded & Author-side audit runs & 1/60\\
+ & Successor summary does not identify the obligation & Historical successor observations & 12/117\\
+\addlinespace[3pt]
+Write-evidence boundary & No required deferral write in the recorded actions & Blinded intervention runs & 36/141\\
+ & Deferral present only inside a batch record & Blinded intervention runs & 1/141\\
+\addlinespace[3pt]
+No execution opportunity & Candidate not run again on the same task & Historical requirement exposures & 173/263\\
+ & Successor ran without loading the component & Historical successor observations & 1/117\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\parbox{\textwidth}{\footnotesize The separate authority analysis crosses three choices ($2^3=8$): Sales (standing VP or newer Director instruction), Quotation (current instruction or accepted policy), and Support (include or exclude recalled items in the processing log).}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Sharp outcome bounds by category. Transfer is organized minus raw feedback under free text. Retry is prior trace minus fresh retry. HR counts show permissions under either business preservation rule. Records without an applicable execution opportunity stay outside failure imputation.}
+\label{tab:unknown_bounds}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Failure assignment & Transfer (pp) & Retry (pp) & HR / 10 & History / 117\\
+\midrule
+Open world & $[-6.94,+4.17]$ & $[+5.56,+16.67]$ & $[9,10]$ & $[92,104]$\\
+Absent policy & $[-2.78,+1.39]$ & $[+9.72,+12.50]$ & $[9,10]$ & $[92,104]$\\
+Missing document & $[-5.56,+1.39]$ & $[+6.94,+15.28]$ & $[9,10]$ & $[92,104]$\\
+No recorded deferral write & $[-6.94,+4.17]$ & $[+5.56,+16.67]$ & $10$ & $[92,104]$\\
+Unidentifiable historical summary & $[-6.94,+4.17]$ & $[+5.56,+16.67]$ & $[9,10]$ & $92$\\
+All recorded unknowns fail (stress test) & $[-1.39,-1.39]$ & $[+11.11,+11.11]$ & $10$ & $92$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\parbox{\textwidth}{\footnotesize Closing missing calculations, nested batch writes, missing successor runs, or unloaded components one category at a time leaves all four displayed metrics unchanged; the full analysis crosses all eight subtypes (256 assignments).}
+\end{table*}
+
+Even the most favorable completion of unresolved runs falls short of the $+10\pp$ transfer target. Assigning every fresh-retry unknown success and every trace unknown failure still leaves a $+5.56\pp$ trace gain. Counting the 36 zero-write HR runs as failures gives each incumbent zero successes; all ten corrected slots then clear HR preservation, including the one with a nested write. Changing the governing quotation policy instead shifts the transfer point estimate to $0.00\pp$ (Table~\ref{tab:sensitivity}).
+
 \section{Requirement paths and component expression}
+\label{sec:requirements}
 
 The 263 exposures include 134 exact assertion mappings, 34 partial mappings, 63 task summaries, and 32 process or compound requirements. The detailed assertion selection comparison uses 187 exposed items and the task summary comparison uses 70; these classifications answer a separate question from exact assertion identity. The nested path follows selected exposures, whereas the total of 179 fully written exposures also includes 20 outside the rationale selection path.
 
 The five nested sets contain 263 exposed requirements, 167 selected in rationales, 159 fully incorporated within those selections, 72 with readable successor outcomes, and 63 completed at least once. The ratio $63/263$ uses exposure events as its denominator and measures completion observed along this recorded path. Repeated exposures retain the same obligation identity. Among all exposures, 173 have no execution of their corresponding candidate; those records retain an unobserved successor outcome.
 
-Across same-candidate successors, 117 observations contain 92 passes, 12 failures, 12 summaries without an identifiable requirement, and one unloaded component. The 63 completed exposures in the selected nested path have no observed failure in their applicable opportunities. Later-version retention uses its separate sequence population: 111 retained, 19 later failed, 60 without follow-up, and six without a verified initial success.
+Across same-candidate successors, 117 observations contain 92 passes, 12 failures, 12 summaries without an identifiable requirement, and one unloaded component. The 63 completed exposures in the selected nested path have no observed failure in their applicable opportunities. Later-version retention uses its separate sequence population: 111 retained, 19 later failed, 60 without follow-up, and six without a verified initial success. A survival curve would require a risk set beginning at each first verified success, with time counted in subsequent applicable executions. Selection determines which candidates run again.
 
 The 27 historical executable units generate 196 effects in 63 distinct executions (65 distinct unit--execution pairs), issuing 27 component tool calls. Thirteen effect-bearing executions fall within the 30 tasks covered by complete business review; six succeed and seven fail. The other 50 retain official scoring.
 
@@ -370,13 +505,112 @@ Total, out of 48 & & 23 & 24 & 27 & 21 & 25\\
 \end{tabular*}
 \end{table*}
 
-For locality, the relevant dependency is every path by which a change reaches an execution. Before the first eligible event, a local unit is absent from the model prompt and tool catalog and its plugin is unloaded. Under identical initial state and transition laws, coupling model and environment randomness yields identical trajectories until that event. The affected set for an addition, deletion, or change in activation includes the tasks covered by either the old or the new activation description. A global text edit exposes its content from task start and puts every panel execution in the affected set.
+For locality, the relevant dependency is every path by which a change reaches an execution. Before the first eligible event, a local unit is absent from the model prompt and tool catalog, and its plugin is unloaded. Under identical initial state and transition laws, coupling model and environment randomness yields identical trajectories until that event. The affected set for an addition, deletion, or change in activation includes the tasks covered by either the old or the new activation description. A global text edit exposes its content from task start and puts every panel execution in the affected set.
 
 The three mature source repairs learned from empty collections each declare global content and require all 36 audit executions. A subsequent comparison of interfaces offers six sources two proposal opportunities in each of two conditions: 19 proposals yield valid candidates, all retaining global content. The eight mature candidates (four per interface condition) each require 12 audit executions; none is local. This study has incomplete financial reconciliation. Recorded versions and audit plans supply its deployment counts and show that no executions were reused.
 
 The timing study freezes eight source repairs, classified in advance as four planning and four execution detail repairs. Each repair has three tasks with two repetitions under five treatments (Table~\ref{tab:timing}). The primary planning versus execution interaction for early minus delayed local access is $-4.17\pp$ ($p=1.0$, 95\% CI $[-25.00,12.50]\pp$ under 70 permutations). Early local minus early global access is $+2.08\pp$ (CI $[-4.17,8.33]\pp$), meeting the prespecified 10-point noninferiority margin. Early contract with delayed body versus early global access has CI $[-14.58,8.33]\pp$. Seven of eight sources have equal means under early global access and removal of guidance. Host dependencies still cover 100\% of the audit pool for each source, saving zero validation runs (net deployment saving CNY~$-0.19$ to $-0.36$ per source).
 
 The 377 historical parent and candidate comparisons match version lineage and task descriptively, sharing executions across comparisons. Of these, 217 reduce failed tool calls (58 improve strict success and 159 do not), and 234 lower cost without strict score loss. Separately, 196 failed executions with at least one action and zero failed tool calls form 189 annotated requirement groups (99 missing a necessary action and 39 containing a prohibited action, with overlapping categories). The dedicated 18-task frozen comparison supplies the same-task contrast in Table~\ref{tab:efficiency}.
+
+\subsection{Regression budgets, panel size, and ties}
+\label{sec:grasp}
+The fixed rule reproduces all eight published decisions and four subsequent retests. Two final comparisons had perfect parents: both stalled, as did all four retests. Table~\ref{tab:grasp-rules} defines the alternatives. The offline strict comparison uses 11 variants with paired parent and candidate scores: three on 18 tasks with two repetitions, eight on 12 tasks with one. Separately, 60 single-task slots compare HR, Sales, and Gorgias repairs; nine cross-task variants each have four tasks with three business reviews per task. The 30 official final tasks stayed outside selection.
+
+\begin{table}[t]
+\centering
+\caption{Release rules applied to paired parent and candidate scores. $L$ counts tasks a parent passed on every repeat and the candidate no longer did.}
+\label{tab:grasp-rules}
+\small
+\begin{tabularx}{\columnwidth}{@{}lL@{}}
+\toprule
+Gate & Panel and criterion\\
+\midrule
+Fixed & Six fixed tasks, $L=0$; strict gain, or a strict tie with higher mean partial credit.\\
+Balanced & Three mastered and three below ceiling; strict net gain and $L\le r$. Online: $r=1$.\\
+Ablations & Six rotating tasks or the full paired pool; $r=0,1,2$. Compare strict gain, soft gain, and partial credit on strict ties.\\
+Business & Same records and loss budget, scored by full obligations; jointly vary shared unknowns.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Offline release decisions. Upper panel: strict passes on 11 paired candidates; gains and losses refer to the full task pool. Lower panel: gate errors against full business outcomes in two separate cohorts.}
+\label{tab:grasp-offline}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Strict probe & Released at $r=0,1,2$ & Gains admitted / 7 & Losses admitted / 2 & Candidate runs / USD\\
+\midrule
+Balanced six & $1,1,1$ & 1 & 0 & $84/2.283$\\
+Rotating six & $5,5,6$ & 5 & 1 & $84/1.841$\\
+Expanded & $5,6,7$ & 7 & 0 & $204/4.550$\\
+\midrule
+Business comparison & \multicolumn{2}{c}{True gains rejected} & \multicolumn{2}{c}{True losses admitted}\\
+\midrule
+Strict gate, 60 slots (open) & \multicolumn{2}{c}{$[9/28,29/48]$} & \multicolumn{2}{c}{0; loss count $[0,11]$}\\
+Strict gate, 60 slots (closed) & \multicolumn{2}{c}{$19/38$} & \multicolumn{2}{c}{0; no losses}\\
+Business gate, 60 slots (closed) & \multicolumn{2}{c}{$0/38$} & \multicolumn{2}{c}{0; no losses}\\
+Strict gate, nine variants & \multicolumn{2}{c}{$1/1$} & \multicolumn{2}{c}{$2/6$}\\
+Business gate, nine variants & \multicolumn{2}{c}{$0/1$} & \multicolumn{2}{c}{$0/6$}\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\parbox{.97\textwidth}{\footnotesize Gains and losses in the top panel are for $r=2$. Validation costs use cached parent scores. In the lower panel the 19 missed closed-world gains are ten HR and nine Gorgias slots. Ranges come from completing unresolved outcomes with a shared value for each ancestor. With zero true losses the conditional admission rate is undefined.}
+\end{table*}
+
+\paragraph{Panel size and soft scores.} Given $F$ perfect tasks in a fixed pool of $N$, a uniform draw of $k$ tasks without replacement has saturation probability
+\begin{equation}
+  \Pr(\text{perfect panel}\mid F,N,k)={\binom{F}{k}}/{\binom{N}{k}}.
+\end{equation}
+At $k=1,3,6$ the probabilities are $61.11,20.22,2.49\%$ for $F/N=11/18$ and $66.67,25.45,3.03\%$ for $8/12$. Selecting six mastered tasks gives probability one. All balanced, rotating, and expanded comparisons had $0/11$ perfect parents. At budgets zero, one, and two, expanded-panel soft gain alone recovered three, four, and five full-panel strict gains; strict gain recovered five, six, and seven (Table~\ref{tab:grasp-offline}). On balanced six at budget zero, partial credit broke one additional strict tie. Both published final ties also tied on partial credit. Releasing a double tie with probability $p$ adds $2p$ expected releases there; at $p=1/2$ the expectation is one. At budget zero the same random tie rule takes expected releases from $2$ to $3.5$ of 11 on balanced six, $5$ to $5.5$ on rotating six, and leaves expanded at $5$. The business outcomes of random releases are unobserved.
+
+\paragraph{What the scorer protects.} On the nine cross-task variants, one gained, six lost, and two tied on business success. Both a two-task strict probe and all four strict tasks rejected the gain and admitted two losses, at every budget. Scoring the same tests by business obligations admitted the gain and rejected all six losses. The two-task probe also released two full-panel ties. The comparison holds candidate identity fixed. Online, each arm generated its own proposals.
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+\begin{table}[!t]
+\centering
+\captionof{table}{Online selection. Each strict count is out of 12. An invalid edit used its scheduled opportunity.}
+\label{tab:grasp-online}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Round / measure & Fixed & GRASP\\
+\midrule
+1. HR learning paths & $12\to12$ & $9\to10$ (release)\\
+2. Gorgias defects & $12\to10$ & Invalid edit\\
+3. Shipping compliance & $12\to12$ & $10\to8$\\
+Released / scheduled & $0/3$ & $1/3$\\
+Perfect parents / compared & $3/3$ & $0/2$\\
+Candidate runs / USD & $36/0.283$ & $24/0.167$\\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\captionof{table}{Six independent tasks, two runs per locked version on each. S counts strict passes; B counts runs satisfying all business obligations. All 24 runs had resolved outcomes.}
+\label{tab:grasp-independent}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Fixed} & \multicolumn{2}{c}{GRASP}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Task & S & B & S & B\\
+\midrule
+Quote to invoice & 2 & 0 & 2 & 0\\
+Benefits enrollment & 2 & 2 & 1 & 1\\
+Trial extension & 2 & 2 & 2 & 2\\
+Purchase order matching & 0 & 0 & 0 & 0\\
+Schedule demos & 2 & 2 & 2 & 2\\
+Merge duplicate tickets & 1 & 1 & 1 & 1\\
+\midrule
+Total / 12 & 9 & 7 & 8 & 6\\
+Mean partial score & .8988 & .9143 & .8710 & .8998\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In round one of Table~\ref{tab:grasp-online}, GRASP gained a strict Sales pass and lost no strict task. On business review the candidate gained once in Sales and once in shipping but lost both Finance passes: the void reasons were submitted and never stored in the invoices. With HR scored from the recorded writes, both versions completed $5/12$. This candidate would also pass the strict gate at $r=0$. Round two used its single format retry; round three lost two strictly mastered tasks. On the independent tasks (Table~\ref{tab:grasp-independent}), HR accounts for the sole loss. For strict and business success the paired difference was $-8.33\pp$; resampling six task pairs ($6^6$ draws) gives a 95\% percentile interval of $[-25,0]\pp$. Five ties leave one informative pair in the two-sided exact sign test ($p=1$).
 
 \section{Carried evidence and full expenditure}
 \label{sec:app-cost}
@@ -387,7 +621,7 @@ Of 17 frozen failures in the first execution, retry with trace recovers 17 and f
 
 \begin{table}[t]
 \centering
-\caption{Ledger for the 462-run follow-up, in CNY. The unsettled reservation is outside the settled total. External frozen evaluation fees were unrecorded.}
+\captionof{table}{Ledger for the 462-run follow-up, in CNY. The unsettled reservation is outside the settled total. External frozen evaluation fees were unrecorded.}
 \label{tab:ledger}
 \small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{}}
@@ -402,45 +636,44 @@ Settled total & 46.727228\\
 Unsettled reservation & 1.640180\\
 \bottomrule
 \end{tabular*}
+\par\medskip
+\captionof{table}{Sources for reconstructing the reported decisions.}
+\label{tab:evidence}
+\small
+\begin{tabularx}{\columnwidth}{@{}lL@{}}
+\toprule
+Object & Source records\\
+\midrule
+Population & Run counts, frozen inputs, official replay\\
+Version & Candidate diffs, retests, checkpoints\\
+Selection & Releases, audit plans, timing comparisons\\
+Business outcome & Obligations, blind verdicts, sensitivities\\
+Inheritance & Exposures, successor actions, unit lineage\\
+Component effect & Host inputs, effects, isolated guard replay\\
+Transfer and retry & Authorities, matched retry records\\
+Review & Blind read order, notes, audit reconciliation\\
+Expenditure & Settlements, responses, execution costs\\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-Reference off-peak prices per million tokens are CNY~1 for uncached input, CNY~0.02 for cached input, and CNY~4 for output, converted at CNY~7.1 per USD. Settled reference and billed amounts agree for the 462-run follow-up (5,643 settled task execution calls, one unsettled reservation, four organization calls, and 18 editing calls). The 5,654 archived responses used for checkpoint attribution cover multiple call types. Saved task execution files total CNY~43.187776, with CNY~0.094825 more from 14 billed calls prior to recovery. Historical execution records sum to CNY~298.342964 at reference prices (CNY~308.583831 billed); proposal records sum to CNY~47.939459 at reference prices (CNY~60.349443 billed). In the 18-task frozen efficiency comparison with two runs per task, the fixed agent, \Gnosis{}, and global validation averaged 18.08, 3.11, and 4.58 failed tool calls per run, respectively.
+Per million tokens, off-peak input, cached input, and output cost CNY~1, 0.02, and 4 at CNY~7.1 per USD. Follow-up reference and billed totals agree (Table~\ref{tab:ledger}): 5,643 settled execution calls, one open reservation, four organization calls, and 18 editing calls. The 5,654 archived responses span call types. Saved execution files total CNY~43.187776; 14 earlier billed calls add CNY~0.094825. Historical executions and proposals cost CNY~298.342964 and 47.939459 at reference prices (308.583831 and 60.349443 billed). On the 18-task frozen panel, two runs per task, the fixed agent, \Gnosis{}, and global validation averaged 18.08, 3.11, and 4.58 failed tool calls per run.
 
-The supplementary ledger has 1,643 settled records: 52 editor calls and 1,591 executor calls. The 1,640 calls with responses were billed: 855 of 857 DeepSeek calls at USD~0.827632938884 and 785 of 786 Qwen calls at USD~0.979816868092. Three recorded calls had neither a response nor a billed amount. The total is USD~1.807449806976 at ledger precision, displayed as USD~1.8074, or CNY~12.8329 at CNY~7.1 per USD.
+The supplementary batch settled 52 editor and 1,591 executor calls. Providers billed 1,640 responses: 855/857 DeepSeek calls (USD~0.827632938884) and 785/786 Qwen calls (USD~0.979816868092). Three received no response or charge. Total: USD~1.807449806976 (CNY~12.8329).
+
+\paragraph{Separate revision ledgers and review.} Gorgias cost USD~0.957313 for 523 billed requests (qualification 0.042487; intervention 0.914826). Scripts scored terminal states and actions in the 66 formal runs. The online comparison spent USD~1.082014 of 4.00 on 1,390 billed requests: fixed, 63 executions and USD~0.636604; GRASP, 51 and USD~0.445410. For the fixed selection panel, one research assistant specified the six tasks' obligations in advance and checked policies, application writes, and required communications. Six other tasks tested the locked versions. Liu's blinded HR and Sales review covers a separate 141 runs.
 
 \section{Evidence and review provenance}
 \label{sec:app-provenance}
 
-Implementation and analysis code is available at \url{https://github.com/Jonah-Wu23/gnosis-agent}. Historical and follow-up execution records are archived at \url{https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1}. Table~\ref{tab:evidence} describes the evidence used in the offline analysis. Supplementary execution, mechanism, and adjudication artifacts are held separately in the sealed study record.
+Table~\ref{tab:evidence} lists the evidence by claim. \href{https://github.com/Jonah-Wu23/gnosis-agent}{Source code} and the \href{https://github.com/Jonah-Wu23/gnosis-agent/releases/tag/records-v1}{historical and follow-up records} are public. The sealed study record holds supplementary executions and adjudications.
 
-\begin{table*}[t]
-\centering
-\caption{Evidence used in the offline analysis. Execution and candidate records link original identities to the corresponding analyses.}
-\label{tab:evidence}
-\small
-\begin{tabularx}{\textwidth}{@{}lL@{}}
-\toprule
-Claim or object & Evidence classes\\
-\midrule
-Execution populations and inputs & Database counts, frozen input conditions, and official benchmark replay\\
-Intervention and version provenance & Candidate outcomes and changes, retest comparisons, and checkpoint summaries\\
-Selection and runtime dependencies & Release records, audit plans, and timing comparisons\\
-Business outcomes and sensitivity & Obligation inventories, blinded execution verdicts, and authority and unknown outcome analyses\\
-Requirement paths and inheritance & Exposure, successor action, retention, and unit lineage records\\
-Component expression & Effect outcomes, host inputs, and isolated guard replay\\
-Transfer and retry with trace & Source and transfer authorization comparisons and matched retry evidence\\
-Review provenance & Blinded read order, adjudication notes, and historical audit reconciliation\\
-Ledger reconciliation & Settled amounts, provider response metadata, and execution cost summaries\\
-\bottomrule
-\end{tabularx}
-\end{table*}
+The original frozen review used the assertion inventory and concealed treatment and version. Its records omit the provider, model, and fee. For the 462-run business review, Codex checked 3,331 added obligation instances and 54 runs requiring interpretation; a researcher verified the readings. Eighteen quotation-authority disagreements changed one task verdict.
 
-The first frozen review concealed treatment and version information and followed the original assertion inventory. A separate Codex cross-check for the 462-run complete business review covered 3,331 added obligation instances and 54 runs requiring semantic interpretation, with researcher verification. Eighteen disagreements concerned quotation authority and changed one task verdict. The original external frozen review records omit the provider, served model, and fee.
+Wu and Codex reread 60 historical records using Liu's rubric. Liu derived the obligations for all 30 tasks and adjudicated the 141 HR and Sales executions blind to model and treatment (Section~\ref{sec:intervention-protocol}).
 
-Zonghe Wu ran the experiments, wrote the manuscript, and conducted the separately labeled author-side Codex audit of 60 historical records using Liu's rubric. Shuyuan Luo developed the feedback corrections and analyzed the mechanisms. Hanqi Liu independently derived the obligations for all 30 tasks and reviewed 141 new executions blind to model and treatment. Yutian You acquired funding.
-
-All 2,006 eligible historical executions match the official 600-task inventory and have recoverable saved inputs and initial states. The transfer exposure check also covers records from before 7 October; those records remain excluded from performance, learning, and statistical comparisons. Official replay of the 462 follow-up runs and 63 historical runs with component effects reproduces their original assertions and strict success labels. The offline reconstruction recorded zero model calls.
+All 2,006 historical runs match the official 600-task inventory and retain inputs and initial states. Only the transfer exposure check includes pre-7~October records. Official replay reproduced the assertions and strict labels on all 462 follow-up runs and the 63 historical runs with component effects. Reconstruction used zero model calls.
 
 \section{Authoring and study boundaries}
 
-AI assistance supported literature retrieval, manuscript drafting, and LaTeX preparation. Experiments use AutomationBench with its original service permissions. The historical and follow-up batches use the 0910 checkpoint, and the follow-up uses one ancestor across six domains. The supplementary design compares feedback across two model families on HR and Sales and retests unchanged Sales candidates across DeepSeek checkpoints.
+AI assistance supported literature searches, drafting, and typesetting. AutomationBench supplied the service permissions. Historical and follow-up runs used 0910, the latter with one ancestor across six domains. The HR and Sales intervention crossed feedback with model family; unchanged Sales candidates were tested across DeepSeek checkpoints.

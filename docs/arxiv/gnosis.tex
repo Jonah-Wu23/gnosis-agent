@@ -48,7 +48,7 @@ An evaluator decides when to open an edit, what feedback the editor sees, and wh
 
 An employee on sabbatical needs a deferral record in Airtable while remaining unassigned to courses. The agent omits the record, passes every assertion, and never enters editing; when corrected feedback finally elicits the deferral, release rejects the repair. Gorgias produces the same trap from a failing ancestor: an edit learns to leave a required defect out of the log, earns a pass, and turns that omission into protected behavior.
 
-Agents inherit reflections, playbooks, and executable skills~\cite{reflexion,ace,voyager}, yet inheritance alone does not establish that a behavior survives later work. An inherited edit contributes function only when it satisfies the relevant business obligation on a later opportunity. This raises three questions: why some omissions never reach the editor, why correct repairs lose at release, and how to distinguish a panel with no room to improve from one that rewards the wrong outcome.
+Agents inherit reflections, playbooks, and executable skills~\cite{reflexion,ace,voyager}; the inheritance becomes function when an inherited edit meets the relevant business obligation on a later opportunity. This raises three questions: why some omissions never reach the editor, why correct repairs lose at release, and how to distinguish a panel with no room to improve from one that rewards the wrong outcome.
 
 Answering them requires evidence from passing and failing trajectories. A pass can expose a contradiction in what counts as success, whereas a failure can reveal which instruction the editor will turn into a rule; survival at release and reach into later executions require separate observation again. Figure~\ref{fig:framework} traces that evidence, and the enterprise setting makes it observable because a committed record can be inspected after execution and the instruction that authorizes it can be separated from the test that scores it.
 
@@ -89,7 +89,7 @@ A valid minimal repair holds both the target entity and the governing authority 
 
 Auditing a textual verdict leaves the application state untouched; this comparison instead changes a committed record while keeping authority and unrelated outcomes fixed. The frozen review masks specified assertion defects, whereas complete business review checks every obligation and separates unresolved outcomes from known violations (Table~\ref{tab:criteria}; Appendix~\ref{sec:app-business}).
 
-\begin{table}[!t]
+\begin{table}[!b]
 \centering
 \caption{Scoring the same executions. All scheduled runs count.}
 \label{tab:criteria}
@@ -148,8 +148,6 @@ For any $\varepsilon>0$, a scorer can have overall accuracy at least $1-\varepsi
 \label{prop:headroom}
 Let $G_{Q,P,r}$ require a strict gain in the sum of task mean scores and at most $r$ losses of previously perfect tasks, counted by $L_Q(P)$. \textnormal{(a)} With $F$ perfect incumbent tasks among $N$, a uniform panel of $k$ distinct tasks is saturated with probability $\binom{F}{k}/\binom{N}{k}$. A fixed saturated panel accepts no candidate, regardless of the failure rate outside the panel. \textnormal{(b)} For an isolated collapse of an omitted obligation in Definition~\ref{def:repair}, $\Delta L_Q=0$ and the strict gain is unchanged. Adding opportunities with nonnegative scored gains and no new protected losses weakly expands the set that can pass, even at $r=0$.
 \end{proposition}
-
-\newpage
 
 \begin{table}[t]
 \centering

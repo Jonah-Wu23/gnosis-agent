@@ -539,20 +539,27 @@ class ScopedAutomationEnv(AutomationBenchEnv):
             state["knowledge_treatment"] = self.knowledge_treatment
             state["knowledge_requests"] = []
         state["task_instruction"] = "\n".join(m.content for m in restore_messages(state["prompt"]) if m.role == "user")
-        if self.injector:
-            encoded = [m.model_dump(mode="json") for m in restore_messages(state["prompt"])]
-            encoded = self.injector.begin_task(encoded, state)
-            state["prompt"] = restore_messages(encoded)
-            event = state["boundary_trace"][-1]
+        try:
+            if self.injector:
+                encoded = [m.model_dump(mode="json") for m in restore_messages(state["prompt"])]
+                encoded = self.injector.begin_task(encoded, state)
+                state["prompt"] = restore_messages(encoded)
+                event = state["boundary_trace"][-1]
+                value = await self.extensions(event, state, {"text": ""})
+                if value.get("text"):
+                    state["prompt"] = restore_messages([{"role": "system", "content": value["text"]}, *encoded])
+            else:
+                boundary(state, "task_start")
+            event = boundary(state, "tool_discovery", tool="catalog")
             value = await self.extensions(event, state, {"text": ""})
             if value.get("text"):
-                state["prompt"] = restore_messages([{"role": "system", "content": value["text"]}, *encoded])
-        else:
-            boundary(state, "task_start")
-        event = boundary(state, "tool_discovery", tool="catalog")
-        value = await self.extensions(event, state, {"text": ""})
-        if value.get("text"):
-            state["prompt"] = restore_messages([{"role": "system", "content": value["text"]},
+                state["prompt"] = restore_messages([{"role": "system", "content": value["text"]},
+                                                    *[m.model_dump(mode="json") for m in state["prompt"]]])
+        except (CandidateError, HostError) as error:
+            if not self._denied(error):
+                state["termination_status"] = "candidate_error" if isinstance(error, CandidateError) else "host_error"
+                raise ToolError(str(error)) from error
+            state["prompt"] = restore_messages([{"role": "system", "content": self.denial_note(state, error)},
                                                 *[m.model_dump(mode="json") for m in state["prompt"]]])
         return state
 
@@ -576,6 +583,7 @@ class ScopedAutomationEnv(AutomationBenchEnv):
                 processed = await self.extensions(state["boundary_trace"][-1], state, processed)
         except (CandidateError, HostError) as error:
             if not self._denied(error):
+                state["termination_status"] = "candidate_error" if isinstance(error, CandidateError) else "host_error"
                 raise ToolError(str(error)) from error
             return restore_messages([*encoded, {"role": "user", "content": self.denial_note(state, error)}])
         while "request" in processed:
@@ -598,6 +606,7 @@ class ScopedAutomationEnv(AutomationBenchEnv):
                 processed = self.injector.process_context(encoded, state, step, processed["next_component"])
             except (CandidateError, HostError) as error:
                 if not self._denied(error):
+                    state["termination_status"] = "candidate_error" if isinstance(error, CandidateError) else "host_error"
                     raise ToolError(str(error)) from error
                 return restore_messages([*encoded,
                                          {"role": "user", "content": self.denial_note(state, error)}])
@@ -680,9 +689,16 @@ class ScopedAutomationEnv(AutomationBenchEnv):
         token = EXECUTION_STATE.set(state)
         try:
             records = await super().env_response(messages, state, **kwargs)
+            return await self.record_unrouted(messages, records, state)
+        except (CandidateError, HostError) as error:
+            state["termination_status"] = "candidate_error" if isinstance(error, CandidateError) else "host_error"
+            raise ToolError(str(error)) from error
+        except ToolError as error:
+            if isinstance(error.__cause__, (CandidateError, HostError)):
+                state["termination_status"] = "candidate_error" if isinstance(error.__cause__, CandidateError) else "host_error"
+            raise
         finally:
             EXECUTION_STATE.reset(token)
-        return await self.record_unrouted(messages, records, state)
 
     async def record_unrouted(self, messages, records, state):
         """受测 AI 看到的每条工具观测都要经过 after_call。

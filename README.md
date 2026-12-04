@@ -51,8 +51,8 @@ Run these commands in `docs/arxiv/`, or extract the [standalone bundle](<docs/ar
 
 ```bash
 mkdir -p .build
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.build gnosis.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.build gnosis.tex
+pdflatex --output-directory=.build -interaction=nonstopmode -halt-on-error gnosis.tex
+pdflatex --output-directory=.build -interaction=nonstopmode -halt-on-error gnosis.tex
 ```
 
 ## 单断言重放 / Single-assertion replay
